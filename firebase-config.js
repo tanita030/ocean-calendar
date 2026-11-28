@@ -7,8 +7,8 @@ window.XOXITOS_FIREBASE_CONFIG = {
   },
 
   allowedEmails: {
-    ines: "",
-    fiona: "",
-    aitana: ""
+    ines: "inescibrian@gmail.com",
+    fiona: "fionalomascolo@gmail.com",
+    aitana: "aitana.tsm@gmail.com"
   }
 };
