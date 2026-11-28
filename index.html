@@ -61,6 +61,19 @@
     .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: .03em; }
     .brand-mark { font-size: 22px; }
     .top-actions { display: flex; gap: 6px; }
+    .account-status {
+      margin: -5px 0 10px;
+      padding: 6px 9px;
+      border: 1px solid rgba(23, 60, 89, .24);
+      background: rgba(247, 255, 248, .8);
+      color: #31596d;
+      font-size: 10px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .account-status[data-state="connected"] { border-color: #5d9c74; background: #e5f6e9; color: #245b37; }
+    .account-status[data-state="error"] { border-color: #c4685d; background: #fff0e9; color: #873b32; }
+    .account-status[data-state="loading"], .account-status[data-state="syncing"] { background: #edf7fb; }
     .icon-button, .nav-button {
       border: 2px solid var(--ink);
       background: #fff9e8;
@@ -518,6 +531,7 @@
         <button class="icon-button" id="navSync" type="button" aria-label="Conectar sincronización" title="Sincronización Firebase">☁️</button>
       </div>
     </header>
+    <div class="account-status" id="accountStatus" data-state="signed-out" role="status" aria-live="polite">Sesión no iniciada</div>
     <div class="progress-wrap" aria-label="Progreso de la misión"><div class="progress" id="progress"></div></div>
     <section class="panel"><div class="content" id="screen" aria-live="polite"></div></section>
     <p class="footer">Hecho con amor de vuestro xoxito xorreante</p>
@@ -1085,6 +1099,34 @@
           label = "Sincronización activa como " + (person ? person.name : firebaseUser.email) + ". Pulsa para desconectar.";
           icon = "☁️✓";
         } else if (cloudStatus === "error") { label = "Error de sincronización. Pulsa para volver a intentar."; icon = "☁️!"; }
+        const accountStatus = document.getElementById("accountStatus");
+        if (accountStatus) {
+          let accountText = "Sesión no iniciada";
+          let accountState = "signed-out";
+          if (!isCloudConfigured()) {
+            accountText = "Firebase sin configurar. Completa firebase-config.js para habilitar la sesión.";
+            accountState = "error";
+          } else if (cloudStatus === "loading") {
+            accountText = "Conectando con Firebase…";
+            accountState = "loading";
+          } else if (cloudStatus === "syncing") {
+            accountText = firebaseUser
+              ? "Sesión iniciada como " + firebaseUser.email + " · sincronizando…"
+              : "Conectando con los perfiles compartidos…";
+            accountState = "syncing";
+          } else if (firebaseUser && cloudStatus === "connected") {
+            accountText = "Sesión iniciada como " + firebaseUser.email + " · sincronización activa";
+            accountState = "connected";
+          } else if (firebaseUser && cloudStatus === "error") {
+            accountText = "Sesión iniciada como " + firebaseUser.email + " · error de sincronización";
+            accountState = "error";
+          } else if (cloudStatus === "error") {
+            accountText = "No se pudo conectar con Firebase. Pulsa la nube para reintentar.";
+            accountState = "error";
+          }
+          accountStatus.textContent = accountText;
+          accountStatus.dataset.state = accountState;
+        }
         button.textContent = icon;
         button.title = label;
         button.setAttribute("aria-label", label);
@@ -1122,7 +1164,15 @@
         cloudReady = false;
         cloudInitialSnapshot = false;
         const userProfileId = authProfileId;
-        unsubscribeProfiles = firebaseApi.onSnapshot(firebaseApi.collection(firestoreDb, "profiles"), function (snapshot) {
+        // Firestore security rules are not filters: an unconstrained collection
+        // query cannot prove that every possible result is one of the allowed
+        // profile IDs. Restrict the query to the three known profiles so the
+        // allow-read rule can authorize it.
+        const profilesQuery = firebaseApi.query(
+          firebaseApi.collection(firestoreDb, "profiles"),
+          firebaseApi.where(firebaseApi.documentId(), "in", Object.keys(PEOPLE))
+        );
+        unsubscribeProfiles = firebaseApi.onSnapshot(profilesQuery, function (snapshot) {
           const isInitial = !cloudInitialSnapshot;
           cloudInitialSnapshot = true;
           let ownProfileExists = false;
@@ -1182,11 +1232,14 @@
             signInWithRedirect: authSdk.signInWithRedirect,
             signOut: authSdk.signOut,
             collection: firestoreSdk.collection,
+            documentId: firestoreSdk.documentId,
             doc: firestoreSdk.doc,
             getFirestore: firestoreSdk.getFirestore,
             onSnapshot: firestoreSdk.onSnapshot,
+            query: firestoreSdk.query,
             runTransaction: firestoreSdk.runTransaction,
-            setDoc: firestoreSdk.setDoc
+            setDoc: firestoreSdk.setDoc,
+            where: firestoreSdk.where
           };
           const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(CLOUD_CONFIG.firebaseConfig);
           firebaseAuth = firebaseApi.getAuth(app);
@@ -1395,7 +1448,7 @@
             <div class="quote-box">Os echo de menos y quiero que me conteis cositas chulis jiji que tal xoxos os amo.</div>
             <p>Por tanto, mediante el presente documento oficial, <b>OS OBLIGO</b> a concertar nuestra próxima:</p>
             <h2>🐚 Convención de<br>Xoxitos húmedos 🐚</h2>
-            <p class="muted">Se ruega a las tres participantes encontrar un momento en que todos los especímenes estén disponibles. La misión comienza ahora.</p>
+            <p class="muted">Se ruega a las tres participantes iniciar sesión en el botón de la nube arriba a la derecha para que se guarde el proceso. La misión comienza ahora.</p>
           </div>
           <div class="welcome-action">
           <div class="button-row"><button class="primary" data-action="begin">🌊 ACEPTAR LA MISIÓN 🌊</button></div>
