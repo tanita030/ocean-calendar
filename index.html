@@ -514,6 +514,8 @@
       <div class="top-actions">
         <button class="icon-button" id="navTank" type="button" aria-label="Ir a las peceras" title="Peceras">🐠</button>
         <button class="icon-button" id="navCalendar" type="button" aria-label="Ir al calendario" title="Agenda">📅</button>
+        <button class="icon-button" id="navTests" type="button" aria-label="Abrir catálogo de tests" title="Catálogo de tests">?</button>
+        <button class="icon-button" id="navSync" type="button" aria-label="Conectar sincronización" title="Sincronización Firebase">☁️</button>
       </div>
     </header>
     <div class="progress-wrap" aria-label="Progreso de la misión"><div class="progress" id="progress"></div></div>
@@ -522,26 +524,375 @@
   </main>
   <div id="toast" class="toast hidden" role="status"></div>
 
+  <script src="firebase-config.js"></script>
   <script>
     (function () {
       "use strict";
       const STORAGE_KEY = "xoxitos-expedicion-v1";
       const PEOPLE = {
-        ines: { name: "Inés", image: "assets/ines.png", emoji: "🐠" },
-        fiona: { name: "Fiona", image: "assets/fiona.png", emoji: "🐙" },
-        aitana: { name: "Aitana", image: "assets/aitana.png", emoji: "🐡" }
+        ines: { name: "Inés", image: "assets/ines.png", emoji: "" },
+        fiona: { name: "Fiona", image: "assets/fiona.png", emoji: "" },
+        aitana: { name: "Aitana", image: "assets/aitana.png", emoji: "" }
       };
       const ANIMALS = {
-        pulpo: { name: "Pulpo", image: "assets/45_pulpo.png", emoji: "🐙", line: "Multitarea, ligeramente caótico y con demasiadas cosas a la vez.", story: "Tienes aproximadamente 14 cosas abiertas a la vez, ninguna terminada y, aun así, somehow consigues sobrevivir. Ocho brazos parecen bastante útiles para organizar nuestras vidas.", quiz: [["¿Cuántos corazones tiene un pulpo?", ["Uno", "Tres", "Ocho"], 1], ["¿Qué parte usa para saborear?", ["Los tentáculos", "La tinta", "Las ventosas de la cabeza"], 0], ["¿De qué color es su sangre?", ["Azul", "Roja", "Transparente"], 0]] },
-        medusa: { name: "Medusa", image: "assets/47_medusa.png", emoji: "🪼", line: "Fluyes por la vida dejándote llevar por las corrientes y evitando responsabilidades innecesarias.", story: "Vas por la vida dejándote llevar por las corrientes, sin saber muy bien dónde vas a acabar. Pero mira qué mona. Y eso compensa bastante.", quiz: [["¿Las medusas tienen cerebro?", ["Sí, uno pequeñito", "No", "Depende de la corriente"], 1], ["¿Cómo se desplazan muchas medusas?", ["Con propulsión y corrientes", "Caminando por el fondo", "Volando"], 0], ["¿Qué usan para capturar alimento?", ["Células urticantes", "Pinzas", "Un pico"], 0]] },
-        pez_globo: { name: "Pez globo", image: "assets/03_pez_globo.png", emoji: "🐡", line: "Normalmente tranquila. Hasta que algo te toca los cojones.", story: "Tienes esa energía de «estoy perfectamente tranquila 🙂» hasta que algo sale mínimamente mal y: PFFFFFF. Una elección excelente. O cuestionable. Principalmente excelente.", quiz: [["¿Por qué se hincha un pez globo?", ["Para parecer más grande", "Para dormir", "Para nadar más rápido"], 0], ["¿Qué puede hacer peligrosa a algunas especies?", ["La tetrodotoxina", "La tinta", "Sus escamas"], 0], ["¿Qué debería hacer una persona al encontrar uno?", ["Observarlo sin tocarlo", "Darle la mano", "Llevarlo a casa"], 0]] },
-        cangrejo: { name: "Cangrejo", image: "assets/43_cangrejo.png", emoji: "🦀", line: "No sabes exactamente hacia dónde vas, pero avanzas lateralmente con determinación.", story: "Avanzas de lado, pero avanzas. La dirección es una construcción social y tus pinzas, una declaración de intenciones.", quiz: [["¿Cómo se llama el cambio de caparazón?", ["Muda", "Metamorfosis", "Hibernación"], 0], ["¿Cuántas patas locomotoras suele tener un cangrejo?", ["Diez", "Seis", "Ocho"], 0], ["¿Qué tipo de animal es?", ["Crustáceo", "Molusco", "Mamífero"], 0]] },
-        pez_payaso: { name: "Pez payaso", image: "assets/01_pez_payaso.png", emoji: "🐠", line: "Sociable, colorida y con una habilidad envidiable para encontrar a tu gente.", story: "Te gusta estar con tu gente y tienes toda la energía de quien siempre encuentra el camino de vuelta a casa. Nosotras somos tu arrecife, obviamente.", quiz: [["¿Con qué animal vive en simbiosis?", ["Anémona", "Estrella de mar", "Tortuga"], 0], ["¿En qué océanos vive principalmente?", ["Índico y Pacífico", "Ártico", "Atlántico norte"], 0], ["¿De qué se protege entre los tentáculos?", ["De depredadores", "De la luz", "Del agua salada"], 0]] },
-        tortuga: { name: "Tortuga marina", image: "assets/37_tortuga_marina.png", emoji: "🐢", line: "Llegas cuando llegas. La puntualidad es una construcción social.", story: "Vas a tu ritmo, que suele ser el ritmo correcto. Además, llevas la casa puesta y eso es una ventaja logística que ninguna de nosotras tiene.", quiz: [["¿Las tortugas marinas respiran bajo el agua?", ["No, suben a respirar aire", "Sí, con branquias", "Solo de noche"], 0], ["¿Qué orientación pueden usar al migrar?", ["El campo magnético terrestre", "Las estrellas fugaces", "El sonido de las olas"], 0], ["¿Qué amenaza su supervivencia?", ["Plásticos y pérdida de hábitat", "La lluvia", "Las algas"], 0]] },
-        tiburon: { name: "Tiburón", image: "assets/38_tiburon.png", emoji: "🦈", line: "Eficiente, intensa y ligeramente amenazante cuando tienes hambre.", story: "Desprendes una energía ligeramente amenazante cuando tienes hambre. Además, nadie cuestiona a un tiburón. Buena elección, depredadora.", quiz: [["¿Qué tipo de esqueleto tiene un tiburón?", ["Cartilaginoso", "Óseo", "De conchas"], 0], ["¿Cómo respira?", ["Con branquias", "Con pulmones", "Por la piel"], 0], ["¿Qué detectan las ampollas de Lorenzini?", ["Campos eléctricos", "Cambios de color", "La temperatura del aire"], 0]] },
-        ballena: { name: "Ballena", image: "assets/40_ballena.png", emoji: "🐋", line: "Un corazón enorme, una voz preciosa y cero intención de responder rápido al grupo.", story: "Tienes presencia, voz de documental y el corazón más grande del océano. También es posible que hayas visto el mensaje y respondas mañana. Te queremos igual.", quiz: [["¿Las ballenas son peces?", ["No, son mamíferos", "Sí", "Solo las azules"], 0], ["¿Cómo respiran?", ["Con pulmones por el espiráculo", "Con branquias", "Por la cola"], 0], ["¿Qué comen muchas ballenas barbadas?", ["Krill y pequeños organismos", "Algas gigantes", "Corales"], 0]] },
-        calamar: { name: "Calamar", image: "assets/46_calamar.png", emoji: "🦑", line: "Lista, rápida y capaz de desaparecer cuando el plan se pone demasiado intenso.", story: "Eres lista, rápida y tienes tinta por si hace falta desaparecer de una conversación incómoda. Francamente, una estrategia social impecable.", quiz: [["¿Cuántos brazos y tentáculos tiene un calamar?", ["Ocho brazos y dos tentáculos", "Diez brazos", "Seis brazos y cuatro patas"], 0], ["¿Para qué libera tinta?", ["Confundir a depredadores", "Alimentarse", "Cambiar la salinidad"], 0], ["¿A qué grupo pertenece?", ["Moluscos cefalópodos", "Crustáceos", "Cnidarios"], 0]] }
+        pulpo: {
+          name: "Pulpo", image: "assets/45_pulpo.png", emoji: "",
+          line: "Multitarea, ligeramente caótico y con demasiadas cosas a la vez.",
+          story: "Tienes aproximadamente 14 cosas abiertas a la vez, ninguna terminada y, aun así, somehow consigues sobrevivir. Ocho brazos parecen bastante útiles para organizar nuestras vidas.",
+          quiz: [
+            ["¿Cuántos corazones tiene un pulpo y qué hacen dos de ellos?", ["Tres: dos impulsan sangre por las branquias y uno por el cuerpo", "Dos: uno por cada mitad del cuerpo", "Ocho: uno por cada brazo"], 0],
+            ["¿Qué metal utiliza la hemocianina para transportar oxígeno?", ["Hierro", "Cobre", "Magnesio"], 1],
+            ["¿Dónde se encuentra una gran parte de las neuronas de un pulpo?", ["Distribuidas por sus brazos", "Solo en el sifón", "En un ganglio dentro de cada ventosa"], 0]
+          ]
+        },
+        medusa: {
+          name: "Medusa", image: "assets/47_medusa.png", emoji: "",
+          line: "Fluyes por la vida dejándote llevar por las corrientes y evitando responsabilidades innecesarias.",
+          story: "Vas por la vida dejándote llevar por las corrientes, sin saber muy bien dónde vas a acabar. Pero mira qué mona. Y eso compensa bastante.",
+          quiz: [
+            ["¿Qué célula especializada dispara los nematocistos?", ["El cnidocito", "El coanocito", "El eritrocito"], 0],
+            ["En muchas especies, ¿qué fase libera éfiras mediante estrobilación?", ["El pólipo", "El huevo adulto", "La medusa macho"], 0],
+            ["¿Qué pueden detectar los ropalios de algunas medusas?", ["Equilibrio y luz", "Salinidad y presión sanguínea", "Sonido y temperatura corporal"], 0]
+          ]
+        },
+        pez_globo: {
+          name: "Pez globo", image: "assets/03_pez_globo.png", emoji: "",
+          line: "Normalmente tranquila. Hasta que algo te toca los cojones.",
+          story: "Tienes esa energía de «estoy perfectamente tranquila 🙂» hasta que algo sale mínimamente mal y: PFFFFFF. Una elección excelente. O cuestionable. Principalmente excelente.",
+          quiz: [
+            ["¿Cómo aumenta su volumen un pez globo cuando se infla?", ["Traga agua y expande un estómago muy distensible", "Llena sus escamas de aire", "Infla una bolsa dentro de cada aleta"], 0],
+            ["La tetrodotoxina de algunas especies bloquea principalmente…", ["Canales de sodio de las células nerviosas", "La producción de hemoglobina", "La digestión de proteínas"], 0],
+            ["¿Qué rasgo ayuda a que el cuerpo pueda expandirse al inflarse?", ["La ausencia de una caja torácica rígida", "Un caparazón articulado", "La fusión de todas sus vértebras"], 0]
+          ]
+        },
+        cangrejo: {
+          name: "Cangrejo", image: "assets/43_cangrejo.png", emoji: "",
+          line: "No sabes exactamente hacia dónde vas, pero avanzas lateralmente con determinación.",
+          story: "Avanzas de lado, pero avanzas. La dirección es una construcción social y tus pinzas, una declaración de intenciones.",
+          quiz: [
+            ["¿Cómo se llama el proceso por el que un cangrejo cambia su exoesqueleto?", ["Ecdisis o muda", "Estrobilación", "Gemación"], 0],
+            ["¿Qué tipo de sistema circulatorio tienen los cangrejos?", ["Abierto, con hemolinfa", "Cerrado, con sangre en venas", "Doble, con cuatro cámaras"], 0],
+            ["¿Dónde están protegidas sus branquias?", ["En cámaras bajo el caparazón", "Dentro de las pinzas", "En la cola"], 0]
+          ]
+        },
+        pez_payaso: {
+          name: "Pez payaso", image: "assets/01_pez_payaso.png", emoji: "",
+          line: "Sociable, colorida y con una habilidad envidiable para encontrar a tu gente.",
+          story: "Te gusta estar con tu gente y tienes toda la energía de quien siempre encuentra el camino de vuelta a casa. Nosotras somos tu arrecife, obviamente.",
+          quiz: [
+            ["¿Qué cambio reproductivo caracteriza a muchos peces payaso?", ["Protandria: pueden pasar de macho a hembra", "Proteroginia: pasan de hembra a macho", "Reproducción por gemación"], 0],
+            ["¿Qué adaptación ayuda a que convivan con anémonas urticantes?", ["Una mucosa que reduce la descarga de nematocistos", "Escamas que neutralizan cualquier toxina", "Una capa de agua dulce sobre la piel"], 0],
+            ["¿Qué obtiene principalmente el pez payaso de la anémona?", ["Refugio frente a depredadores", "Oxígeno producido por sus tentáculos", "Un lugar para incubar huevos dentro de su cuerpo"], 0]
+          ]
+        },
+        tortuga: {
+          name: "Tortuga marina", image: "assets/37_tortuga_marina.png", emoji: "",
+          line: "Llegas cuando llegas. La puntualidad es una construcción social.",
+          story: "Vas a tu ritmo, que suele ser el ritmo correcto. Además, llevas la casa puesta y eso es una ventaja logística que ninguna de nosotras tiene.",
+          quiz: [
+            ["¿Qué hacen las glándulas de sal de las tortugas marinas?", ["Expulsan el exceso de sal", "Producen oxígeno bajo el agua", "Endurecen el caparazón"], 0],
+            ["¿Qué describe mejor el caparazón de una tortuga marina?", ["Parte de su esqueleto, unido a costillas y vértebras", "Una concha que puede abandonar al crecer", "Una placa externa hecha de queratina sin huesos"], 0],
+            ["¿Qué señal pueden usar algunas tortugas para orientarse durante migraciones?", ["El campo magnético terrestre", "La salinidad de una única playa", "El sonido de los barcos"], 0]
+          ]
+        },
+        tiburon: {
+          name: "Tiburón", image: "assets/38_tiburon.png", emoji: "",
+          line: "Eficiente, intensa y ligeramente amenazante cuando tienes hambre.",
+          story: "Desprendes una energía ligeramente amenazante cuando tienes hambre. Además, nadie cuestiona a un tiburón. Buena elección, depredadora.",
+          quiz: [
+            ["¿De qué está formado principalmente el esqueleto de los tiburones?", ["Cartílago", "Hueso compacto", "Quitina"], 0],
+            ["¿Qué detectan las ampollas de Lorenzini?", ["Campos eléctricos débiles", "Cambios de presión sanguínea", "Luz ultravioleta"], 0],
+            ["¿Qué son los dentículos dérmicos de la piel de un tiburón?", ["Escamas con forma de pequeños dientes", "Poros que expulsan veneno", "Placas óseas que forman el esqueleto"], 0]
+          ]
+        },
+        ballena: {
+          name: "Ballena", image: "assets/40_ballena.png", emoji: "",
+          line: "Un corazón enorme, una voz preciosa y cero intención de responder rápido al grupo.",
+          story: "Tienes presencia, voz de documental y el corazón más grande del océano. También es posible que hayas visto el mensaje y respondas mañana. Te queremos igual.",
+          quiz: [
+            ["¿De qué material están hechas las barbas de las ballenas filtradoras?", ["Queratina", "Carbonato cálcico", "Quitina"], 0],
+            ["¿Cómo intercambia oxígeno una ballena?", ["Respira aire por el espiráculo y usa pulmones", "Extrae oxígeno del agua con branquias", "Lo absorbe por la piel mientras bucea"], 0],
+            ["¿Qué afirmación sobre los cantos de algunas ballenas jorobadas es correcta?", ["Pueden formar secuencias complejas que cambian con el tiempo", "Son sonidos que solo se oyen fuera del agua", "Los producen frotando las barbas"], 0]
+          ]
+        },
+        calamar: {
+          name: "Calamar", image: "assets/46_calamar.png", emoji: "",
+          line: "Lista, rápida y capaz de desaparecer cuando el plan se pone demasiado intenso.",
+          story: "Eres lista, rápida y tienes tinta por si hace falta desaparecer de una conversación incómoda. Francamente, una estrategia social impecable.",
+          quiz: [
+            ["¿Qué estructura expulsa agua para impulsar al calamar?", ["El sifón", "La rádula", "El manto dorsal"], 0],
+            ["¿Qué células permiten a muchos calamares cambiar rápidamente de color?", ["Cromatóforos", "Cnidocitos", "Osteocitos"], 0],
+            ["¿Qué órgano sensorial ayuda a un calamar a mantener el equilibrio?", ["Los estatocistos", "Las ampollas de Lorenzini", "Las branquias"], 0]
+          ]
+        },
+        pez_tropical: {
+          name: "Pez tropical", image: "assets/02_pez_tropical.png", emoji: "",
+          line: "Colorido, curioso y con una agenda social más intensa que la del arrecife.",
+          story: "Te mueves entre corrientes cálidas como si cada arrecife fuera una quedada distinta. Tienes estilo, sabes adaptarte y probablemente conoces a todo el mundo del océano.",
+          quiz: [
+            ["En muchos peces óseos, ¿qué órgano ayuda a regular la flotabilidad?", ["La vejiga natatoria", "El opérculo", "La línea lateral"], 0],
+            ["¿Cómo se optimiza el intercambio de oxígeno en muchas branquias?", ["Agua y sangre circulan en sentidos opuestos", "Agua y sangre circulan en el mismo sentido", "El oxígeno se absorbe en las escamas"], 0],
+            ["¿Qué detecta principalmente la línea lateral de un pez?", ["Vibraciones y movimientos del agua", "La salinidad de cada escama", "La dirección del campo magnético"], 0]
+          ]
+        },
+        pez_angel: {
+          name: "Pez ángel", image: "assets/04_pez_angel.png", emoji: "",
+          line: "Elegante, selectiva y con estándares de arrecife muy bien definidos.",
+          story: "Apareces en el arrecife con una presencia impecable y decides con criterio quién merece acercarse. Un poco diva, sí; pero con fundamento científico.",
+          quiz: [
+            ["¿A qué familia pertenecen los peces ángel marinos?", ["Pomacanthidae", "Syngnathidae", "Scombridae"], 0],
+            ["¿Qué rasgo anatómico es característico de muchos peces ángel marinos?", ["Una espina en el borde del preopérculo", "Un espiráculo encima de la cabeza", "Una bolsa incubadora en la cola"], 0],
+            ["¿Qué hacen algunos peces ángel juveniles en estaciones de limpieza?", ["Retiran ectoparásitos de peces más grandes", "Filtran plancton con las branquias de otros peces", "Producen mucosa para las anémonas"], 0]
+          ]
+        },
+        pez_plateado: {
+          name: "Pez plateado", image: "assets/05_pez_plateado.png", emoji: "",
+          line: "Discreto, reflectante y experto en desaparecer justo cuando miras.",
+          story: "Tu brillo no necesita presentación: reflejas la luz, te fundes con el agua y te marchas antes de que alguien te pida organizar el plan.",
+          quiz: [
+            ["¿Qué contribuye al brillo plateado de muchos peces?", ["Cristales reflectantes de guanina", "Escamas recubiertas de queratina", "Burbujas de aire bajo la piel"], 0],
+            ["¿Cómo ayuda el contrasombreado a un pez?", ["Oscuro desde arriba y claro desde abajo, se camufla desde ambos ángulos", "Cambia de color según la salinidad", "Refleja todo el espectro por igual"], 0],
+            ["¿Qué detecta la línea lateral?", ["Cambios de movimiento y presión del agua", "La concentración de oxígeno en la sangre", "La luz polarizada de la Luna"], 0]
+          ]
+        },
+        pez_rojo: {
+          name: "Pez rojo", image: "assets/06_pez_rojo.png", emoji: "",
+          line: "Pequeño, llamativo y convencido de que el océano es su pasarela.",
+          story: "Tienes un color que roba miradas, pero también sabes cuándo desaparecer: bajo el agua, el rojo puede volverse sorprendentemente discreto.",
+          quiz: [
+            ["¿Por qué un objeto rojo puede verse oscuro a cierta profundidad?", ["El agua absorbe rápidamente las longitudes de onda rojas", "El rojo solo se refleja en agua dulce", "Los peces dejan de percibir todos los colores al bucear"], 0],
+            ["¿Qué función tiene el opérculo en muchos peces óseos?", ["Protege las branquias y ayuda a mover agua sobre ellas", "Almacena oxígeno para las migraciones", "Controla la producción de escamas"], 0],
+            ["¿Qué describe mejor el contrasombreado?", ["Dorso oscuro y vientre claro que reducen el contraste", "Franjas que indican la edad del pez", "Escamas que absorben todo el calor solar"], 0]
+          ]
+        },
+        pez_aguja: {
+          name: "Pez aguja", image: "assets/31_pez_aguja.png", emoji: "",
+          line: "Rápido, afilado y con la energía de quien ya sabe por dónde va.",
+          story: "Tu silueta hidrodinámica y tu mandíbula alargada anuncian que no has venido a perder el tiempo. Entras, cazas y sales; eficiencia pelágica.",
+          quiz: [
+            ["¿A qué familia pertenecen los peces aguja marinos?", ["Belonidae", "Pomacanthidae", "Rajidae"], 0],
+            ["En muchas especies de pez aguja, ¿qué mandíbula se alarga primero durante el desarrollo?", ["La inferior", "La superior", "Las dos crecen siempre a la vez"], 0],
+            ["¿Qué dieta encaja mejor con un pez aguja depredador de superficie?", ["Peces pequeños capturados con sus mandíbulas dentadas", "Algas arrancadas de rocas profundas", "Plancton filtrado con barbas"], 0]
+          ]
+        },
+        manta_raya: {
+          name: "Manta raya", image: "assets/32_manta_raya.png", emoji: "",
+          line: "Majestuosa, tranquila y con más elegancia que toda la tripulación junta.",
+          story: "Deslizas las alas por el agua como si el océano fuera una pista de baile. Filtras tu comida sin prisa y dejas a todo el mundo mirando.",
+          quiz: [
+            ["¿Para qué sirven los lóbulos cefálicos de una manta?", ["Canalizan agua y alimento hacia la boca", "Detectan campos eléctricos como las ampollas de un tiburón", "Impulsan al animal como una cola"], 0],
+            ["¿De qué se alimentan principalmente las mantas filtradoras?", ["Plancton y pequeños organismos suspendidos", "Algas fijadas a las rocas", "Peces grandes que capturan con pinzas"], 0],
+            ["¿Qué tipo de esqueleto tiene una manta raya?", ["Cartilaginoso", "Óseo", "Formado por quitina"], 0]
+          ]
+        },
+        pez_luna: {
+          name: "Pez luna", image: "assets/33_pez_luna.png", emoji: "",
+          line: "Imponente, algo misterioso y con cara de no haber leído el chat.",
+          story: "Tienes una silueta inconfundible y un talento especial para aparecer donde nadie te esperaba. El océano es enorme; tú, también.",
+          quiz: [
+            ["En el pez luna oceánico, ¿qué es el clavus?", ["Una estructura posterior formada por partes modificadas de las aletas dorsal y anal", "Una vejiga natatoria con forma de luna", "Una placa ósea que cubre las branquias"], 0],
+            ["¿Qué presa gelatinosa forma parte importante de la dieta de muchos peces luna?", ["Medusas y otros organismos gelatinosos", "Corales adultos", "Erizos con caparazón"], 0],
+            ["¿Qué comportamiento puede ayudar al pez luna a recuperar calor tras bucear profundo?", ["Reposar cerca de la superficie y calentarse", "Enterrarse en arena caliente", "Aumentar su salinidad interna"], 0]
+          ]
+        },
+        salmon: {
+          name: "Salmón", image: "assets/34_salmon.png", emoji: "",
+          line: "Persistente, decidido y capaz de volver al origen por un plan importante.",
+          story: "Te haces viajes larguísimos para volver al lugar donde empezó todo. Dramático, sí, pero el compromiso con la quedada está fuera de discusión.",
+          quiz: [
+            ["¿Qué significa que muchas poblaciones de salmón sean anádromas?", ["Crecen en el mar y remontan ríos para reproducirse", "Nacen en el mar y pasan toda la vida en arrecifes", "Viven en agua dulce y solo migran a estuarios para comer"], 0],
+            ["Al pasar de agua dulce a salada, ¿qué debe ajustar el salmón?", ["La osmorregulación y el transporte de iones en sus branquias", "La producción de quitina en la piel", "La cantidad de cámaras de su corazón"], 0],
+            ["¿Qué sentido contribuye a que algunos salmones vuelvan a su río natal?", ["El olfato, junto con otras señales de navegación", "La ecolocalización", "La visión infrarroja"], 0]
+          ]
+        },
+        atun: {
+          name: "Atún", image: "assets/35_atun.png", emoji: "",
+          line: "Hiperactivo, veloz y con la agenda bloqueada hasta el próximo trimestre.",
+          story: "No paras quieto ni cuando descansas. Tu cuerpo está preparado para nadar durante horas y tu calendario, aparentemente, también.",
+          quiz: [
+            ["¿Qué permite a varios atunes conservar calor en ciertos músculos?", ["Intercambiadores de calor a contracorriente", "Una capa de plumas impermeables", "La fermentación de oxígeno en las branquias"], 0],
+            ["¿Por qué el músculo rojo es útil para nadar durante mucho tiempo?", ["Tiene mucha mioglobina y favorece el metabolismo aeróbico", "Almacena aire como una vejiga natatoria", "Produce electricidad para impulsarse"], 0],
+            ["¿Qué es la rete mirabile en algunos peces nadadores?", ["Una red de vasos sanguíneos que facilita el intercambio de calor", "Un órgano que produce tinta", "Una fila de sensores en la línea lateral"], 0]
+          ]
+        },
+        pez_azul: {
+          name: "Pez azul", image: "assets/36_pez_azul.png", emoji: "",
+          line: "Sereno, observador y con una calma que da mucha envidia.",
+          story: "Te deslizas con calma, registras cada movimiento a tu alrededor y apareces siempre con el dato que faltaba. La tripulación necesita más de esa energía.",
+          quiz: [
+            ["¿Qué función cumple la línea lateral de muchos peces?", ["Detecta vibraciones y movimientos del agua", "Mide directamente el pH de cada ola", "Produce la coloración azul de las escamas"], 0],
+            ["¿Qué hacen las branquias además de captar oxígeno?", ["Participan en el equilibrio de sales y agua", "Fabrican el esqueleto", "Producen la vejiga natatoria"], 0],
+            ["¿Qué describe el flujo a contracorriente en las branquias?", ["El agua y la sangre circulan en sentidos opuestos", "El agua y la sangre se mezclan dentro de las branquias", "La sangre deja de circular durante la respiración"], 0]
+          ]
+        },
+        tortuga: {
+          name: "Tortuga marina", image: "assets/37_tortuga_marina.png", emoji: "",
+          line: "Llegas cuando llegas. La puntualidad es una construcción social.",
+          story: "Vas a tu ritmo, que suele ser el ritmo correcto. Además, llevas la casa puesta y eso es una ventaja logística que ninguna de nosotras tiene.",
+          quiz: [
+            ["¿Qué hacen las glándulas de sal de las tortugas marinas?", ["Expulsan el exceso de sal", "Producen oxígeno bajo el agua", "Endurecen el caparazón"], 0],
+            ["¿Qué describe mejor el caparazón de una tortuga marina?", ["Parte de su esqueleto, unido a costillas y vértebras", "Una concha que puede abandonar al crecer", "Una placa externa hecha de queratina sin huesos"], 0],
+            ["¿Qué señal pueden usar algunas tortugas para orientarse durante migraciones?", ["El campo magnético terrestre", "La salinidad de una única playa", "El sonido de los barcos"], 0]
+          ]
+        },
+        tiburon: {
+          name: "Tiburón", image: "assets/38_tiburon.png", emoji: "",
+          line: "Eficiente, intensa y ligeramente amenazante cuando tienes hambre.",
+          story: "Desprendes una energía ligeramente amenazante cuando tienes hambre. Además, nadie cuestiona a un tiburón. Buena elección, depredadora.",
+          quiz: [
+            ["¿De qué está formado principalmente el esqueleto de los tiburones?", ["Cartílago", "Hueso compacto", "Quitina"], 0],
+            ["¿Qué detectan las ampollas de Lorenzini?", ["Campos eléctricos débiles", "Cambios de presión sanguínea", "Luz ultravioleta"], 0],
+            ["¿Qué son los dentículos dérmicos de la piel de un tiburón?", ["Escamas con forma de pequeños dientes", "Poros que expulsan veneno", "Placas óseas que forman el esqueleto"], 0]
+          ]
+        },
+        delfin: {
+          name: "Delfín", image: "assets/39_delfin.png", emoji: "",
+          line: "Sociable, inteligente y siempre listo para montar un plan en grupo.",
+          story: "Te orientas con sonidos, tienes una vida social intensa y probablemente ya has organizado tres planes mientras el resto sigue escribiendo «¿cuándo podéis?».",
+          quiz: [
+            ["¿Qué estructura ayuda a enfocar los clics de ecolocalización del delfín?", ["El melón, un órgano de tejido graso", "La vejiga natatoria", "Las barbas de queratina"], 0],
+            ["¿Cómo recibe buena parte de los ecos un delfín?", ["A través de tejidos grasos de la mandíbula inferior", "Por las aletas pectorales", "Mediante branquias internas"], 0],
+            ["¿Cuántos espiráculos tiene normalmente un delfín dentado?", ["Uno", "Dos", "Cuatro"], 0]
+          ]
+        },
+        ballena: {
+          name: "Ballena", image: "assets/40_ballena.png", emoji: "",
+          line: "Un corazón enorme, una voz preciosa y cero intención de responder rápido al grupo.",
+          story: "Tienes presencia, voz de documental y el corazón más grande del océano. También es posible que hayas visto el mensaje y respondas mañana. Te queremos igual.",
+          quiz: [
+            ["¿De qué material están hechas las barbas de las ballenas filtradoras?", ["Queratina", "Carbonato cálcico", "Quitina"], 0],
+            ["¿Cómo intercambia oxígeno una ballena?", ["Respira aire por el espiráculo y usa pulmones", "Extrae oxígeno del agua con branquias", "Lo absorbe por la piel mientras bucea"], 0],
+            ["¿Qué afirmación sobre los cantos de algunas ballenas jorobadas es correcta?", ["Pueden formar secuencias complejas que cambian con el tiempo", "Son sonidos que solo se oyen fuera del agua", "Los producen frotando las barbas"], 0]
+          ]
+        },
+        orca: {
+          name: "Orca", image: "assets/41_orca.png", emoji: "",
+          line: "Lista, poderosa y perfectamente capaz de dirigir la expedición.",
+          story: "Tienes estrategia, comunicación y una presencia que impone respeto. Cuando dices «tengo una idea», el resto de la tripulación escucha.",
+          quiz: [
+            ["¿A qué familia zoológica pertenece la orca?", ["Delphinidae, la familia de los delfines oceánicos", "Balaenopteridae, la de los rorcuales", "Otariidae, la de los leones marinos"], 0],
+            ["¿Qué relación tiene la orca con los delfines?", ["Es el miembro de mayor tamaño de la familia de los delfines", "Es un pez que imita sus sonidos", "Es una foca que caza en grupo"], 0],
+            ["¿Qué puede variar entre distintas poblaciones de orcas?", ["La dieta, las vocalizaciones y las estrategias de caza", "La capacidad de respirar aire", "La presencia de branquias"], 0]
+          ]
+        },
+        caballito_mar: {
+          name: "Caballito de mar", image: "assets/42_caballito_mar.png", emoji: "",
+          line: "Romántico, paciente y con una logística reproductiva inesperada.",
+          story: "Te agarras con la cola cuando la corriente se pone intensa y llevas la organización familiar a otro nivel. Literalmente.",
+          quiz: [
+            ["En los caballitos de mar, ¿quién lleva los embriones durante la gestación?", ["El macho, en una bolsa incubadora", "La hembra, dentro de una concha", "Ambos, alternándose cada día"], 0],
+            ["¿Para qué usa principalmente su cola prensil?", ["Agarrarse a vegetación u otros soportes", "Inyectar veneno en sus presas", "Nadar a gran velocidad"], 0],
+            ["¿Qué aleta aporta gran parte de la propulsión al caballito de mar?", ["La aleta dorsal", "La aleta caudal", "Las aletas pélvicas"], 0]
+          ]
+        },
+        gamba: {
+          name: "Gamba", image: "assets/44_gamba.png", emoji: "",
+          line: "Pequeña, veloz y con una habilidad extraordinaria para aparecer en la cena.",
+          story: "Pareces delicada, pero tu plan de crecimiento incluye mudarte de exoesqueleto y salir renovada. Muy buen concepto de autocuidado.",
+          quiz: [
+            ["¿Qué indica el nombre Decapoda, grupo al que pertenecen las gambas?", ["Cinco pares de patas locomotoras", "Diez pares de antenas", "Un único par de patas y ocho brazos"], 0],
+            ["¿Por qué una gamba debe mudar su exoesqueleto para crecer?", ["El exoesqueleto rígido no crece con su cuerpo", "La muda cambia sus branquias por pulmones", "El caparazón solo se desprende al reproducirse"], 0],
+            ["¿Dónde se realiza el intercambio gaseoso en una gamba?", ["En las branquias", "En las pinzas", "En el estómago"], 0]
+          ]
+        },
+        pulpo: {
+          name: "Pulpo", image: "assets/45_pulpo.png", emoji: "",
+          line: "Multitarea, ligeramente caótico y con demasiadas cosas a la vez.",
+          story: "Tienes aproximadamente 14 cosas abiertas a la vez, ninguna terminada y, aun así, somehow consigues sobrevivir. Ocho brazos parecen bastante útiles para organizar nuestras vidas.",
+          quiz: [
+            ["¿Cuántos corazones tiene un pulpo y qué hacen dos de ellos?", ["Tres: dos impulsan sangre por las branquias y uno por el cuerpo", "Dos: uno por cada mitad del cuerpo", "Ocho: uno por cada brazo"], 0],
+            ["¿Qué metal utiliza la hemocianina para transportar oxígeno?", ["Hierro", "Cobre", "Magnesio"], 1],
+            ["¿Dónde se encuentra una gran parte de las neuronas de un pulpo?", ["Distribuidas por sus brazos", "Solo en el sifón", "En un ganglio dentro de cada ventosa"], 0]
+          ]
+        },
+        calamar: {
+          name: "Calamar", image: "assets/46_calamar.png", emoji: "",
+          line: "Lista, rápida y capaz de desaparecer cuando el plan se pone demasiado intenso.",
+          story: "Eres lista, rápida y tienes tinta por si hace falta desaparecer de una conversación incómoda. Francamente, una estrategia social impecable.",
+          quiz: [
+            ["¿Qué estructura expulsa agua para impulsar al calamar?", ["El sifón", "La rádula", "El manto dorsal"], 0],
+            ["¿Qué células permiten a muchos calamares cambiar rápidamente de color?", ["Cromatóforos", "Cnidocitos", "Osteocitos"], 0],
+            ["¿Qué órgano sensorial ayuda a un calamar a mantener el equilibrio?", ["Los estatocistos", "Las ampollas de Lorenzini", "Las branquias"], 0]
+          ]
+        },
+        medusa: {
+          name: "Medusa", image: "assets/47_medusa.png", emoji: "",
+          line: "Fluyes por la vida dejándote llevar por las corrientes y evitando responsabilidades innecesarias.",
+          story: "Vas por la vida dejándote llevar por las corrientes, sin saber muy bien dónde vas a acabar. Pero mira qué mona. Y eso compensa bastante.",
+          quiz: [
+            ["¿Qué célula especializada dispara los nematocistos?", ["El cnidocito", "El coanocito", "El eritrocito"], 0],
+            ["En muchas especies, ¿qué fase libera éfiras mediante estrobilación?", ["El pólipo", "El huevo adulto", "La medusa macho"], 0],
+            ["¿Qué pueden detectar los ropalios de algunas medusas?", ["Equilibrio y luz", "Salinidad y presión sanguínea", "Sonido y temperatura corporal"], 0]
+          ]
+        },
+        langosta: {
+          name: "Langosta", image: "assets/48_langosta.png", emoji: "",
+          line: "De carácter fuerte, con armadura propia y límites perfectamente claros.",
+          story: "Tienes un exoesqueleto que se renueva, unas pinzas que imponen y cero necesidad de explicar tus límites dos veces.",
+          quiz: [
+            ["¿Qué proceso permite crecer a una langosta pese a tener exoesqueleto?", ["Mudar el exoesqueleto durante la ecdisis", "Estirar el caparazón con músculos", "Cambiarlo por uno de hueso"], 0],
+            ["¿Dónde están las branquias de una langosta?", ["En cámaras protegidas bajo el caparazón", "Dentro de las pinzas", "En la parte superior de la cola"], 0],
+            ["¿Qué tipo de sistema circulatorio tiene?", ["Abierto, con hemolinfa", "Cerrado, con sangre en arterias y venas", "Doble, con pulmones y branquias"], 0]
+          ]
+        }
       };
+      const WRONG_MESSAGES = [
+        "Incorrecto. El océano acaba de perder un poco de fe en ti.",
+        "No. Esa respuesta ha sido devorada por un depredador pelágico.",
+        "Casi. Pero ese 'casi' no te salva en el examen.",
+        "Incorrecto. Tu profesor de Biología Marina acaba de suspirar profundamente.",
+        "No era esa. El pez que tenías dentro acaba de abandonar el arrecife.",
+        "Error. Has elegido la respuesta equivalente a nadar contra una corriente de 5 nudos.",
+        "Incorrecto. La comisión examinadora ha tomado nota.",
+        "Nope. Un copépodo microscópico acaba de juzgarte.",
+        "Eso no era. Ni siquiera una medusa habría picado ese anzuelo.",
+        "Incorrecto. Tu diploma acaba de desplazarse 3 cm más lejos de ti.",
+        "La respuesta era otra. Pero oye, al menos no has dicho que el pulpo tiene ocho corazones.",
+        "No. Has caído en el clásico truco de la pregunta aparentemente fácil.",
+        "Incorrecto. En algún lugar del Atlántico, un biólogo marino acaba de sentir una perturbación en la Fuerza.",
+        "Esa respuesta tiene la misma precisión que predecir una marea mirando el horóscopo.",
+        "No era esa. El bentos está decepcionado contigo.",
+        "Respuesta incorrecta. Has sido oficialmente depredada por la pregunta.",
+        "No. Te faltó aproximadamente un océano de conocimiento.",
+        "Incorrecto. Pero con suficiente confianza como para que casi pareciera correcto.",
+        "Esa no. Guarda esa respuesta para un examen de otra carrera.",
+        "No era esa, criatura pelágica.",
+        "Error detectado. Procedo a reducir tu salinidad académica.",
+        "Incorrecto. El comité científico recomienda volver a estudiar.",
+        "No. Esa respuesta se ha extinguido de tu examen.",
+        "Has fallado, pero al menos lo has hecho con elegancia.",
+        "Incorrecto. Incluso el zooplancton tiene una hipótesis mejor fundamentada.",
+        "Esa respuesta necesita urgentemente una revisión por pares.",
+        "No era esa. Tu intuición acaba de naufragar.",
+        "Incorrecto. El océano es profundo. Tu conocimiento todavía también.",
+        "Mal. Pero tranquila: hasta Darwin tuvo que hacer unas cuantas revisiones.",
+        "No. Acabas de convertir una pregunta de Biología Marina en una cuestión filosófica."
+      ];
+      const CORRECT_MESSAGES = [
+        "¡Correcto! El comité científico te mira con un respeto sospechosamente genuino.",
+        "¡Sí! Un xoxito acaba de ascender un nivel en la cadena trófica.",
+        "Respuesta correcta. La medusa examinadora ha dejado de mirarte raro.",
+        "¡Bien! Esta respuesta sobreviviría a una revisión por pares (más o menos).",
+        "Correcto. El arrecife te concede una palmadita simbólica.",
+        "¡Eso! Has hecho sinapsis con el océano. Nos preocupa un poquito.",
+        "Muy bien. La tripulación empieza a sospechar que sí estudiaste.",
+        "Correcto. Tu diploma vuelve a acercarse tres centímetros.",
+        "¡Ajá! Ni el krill esperaba una respuesta tan sólida.",
+        "Correcto. Puedes seguir siendo xoxito, pero ahora con respaldo científico."
+      ];
+      function randomMessage(messages) {
+        return messages[Math.floor(Math.random() * messages.length)];
+      }
+      function shuffledAnswerOrder(question) {
+        const order = question[1].map(function (_, index) { return index; });
+        for (let index = order.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          const current = order[index];
+          order[index] = order[swapIndex];
+          order[swapIndex] = current;
+        }
+        return order;
+      }
       const ASSETS = {
         peces: [
           ["01_pez_payaso.png", "Pez payaso"], ["02_pez_tropical.png", "Pez tropical"], ["03_pez_globo.png", "Pez globo"],
@@ -599,9 +950,26 @@
         }
       };
       let state = loadState();
+      const CLOUD_CONFIG = window.XOXITOS_FIREBASE_CONFIG || {};
+      const FIREBASE_SDK_VERSION = "13.4.0";
+      let firebaseAuth = null;
+      let firestoreDb = null;
+      let firebaseApi = null;
+      let firebaseUser = null;
+      let authProfileId = "";
+      let cloudStatus = "unconfigured";
+      let cloudReady = false;
+      let cloudApplyingRemote = false;
+      let unsubscribeProfiles = null;
+      let cloudInitialSnapshot = false;
+      const cloudWriteTimers = new Map();
       let screenName = "welcome";
       let quizIndex = 0;
+      let quizAnswerOrder = [];
       let quizFeedback = null;
+      let testReturnScreen = "people";
+      let catalogAnimalId = "";
+      let catalogQuizMode = false;
       let selectedTool = null;
       let selectedItemIndex = null;
       let suppressTankClick = false;
@@ -641,6 +1009,22 @@
           (item.rotation === undefined || (Number.isFinite(item.rotation) && item.rotation >= 0 && item.rotation < 360)) &&
           (item.layer === undefined || (Number.isInteger(item.layer) && item.layer >= 0 && item.layer < 80));
       }
+      function isCloudConfigured() {
+        const config = CLOUD_CONFIG.firebaseConfig || {};
+        const emails = CLOUD_CONFIG.allowedEmails || {};
+        return ["apiKey", "authDomain", "projectId", "appId"].every(function (key) {
+          return typeof config[key] === "string" && config[key].trim().length > 0 && config[key].indexOf("PEGA_") !== 0;
+        }) && Object.keys(PEOPLE).every(function (id) {
+          return typeof emails[id] === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emails[id].trim());
+        });
+      }
+      function canEditCurrentProfile() {
+        return !firebaseUser || currentId() === authProfileId;
+      }
+      function persistLocalState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { notify("No se pudo guardar en este dispositivo. Revisa el espacio disponible."); console.error(error); }
+      }
       function updateDirt(profile) {
         if (!profile) return false;
         const now = Date.now();
@@ -652,13 +1036,206 @@
         profile.dirtAt += ticks * 15000;
         return true;
       }
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-        catch (error) { notify("No se pudo guardar en este dispositivo. Revisa el espacio disponible."); console.error(error); }
+      function saveState(syncRemote) {
+        persistLocalState();
+        if (syncRemote !== false && cloudReady && !cloudApplyingRemote && firebaseUser && currentId() === authProfileId) {
+          queueRemoteProfileWrite(authProfileId);
+        }
       }
       function currentId() { return state.current; }
       function currentProfile() { return currentId() ? state.people[currentId()] : null; }
       function currentAnimal() { const profile = currentProfile(); return profile && ANIMALS[profile.animal] ? ANIMALS[profile.animal] : null; }
+      function remoteProfileData(profile) {
+        return {
+          animal: profile.animal,
+          passed: profile.passed,
+          aquarium: profile.aquarium,
+          availability: profile.availability,
+          dirt: profile.dirt,
+          dirtAt: profile.dirtAt
+        };
+      }
+      function normalizeRemoteProfile(data) {
+        const profile = structuredCloneSafe(DEFAULT.people.aitana);
+        profile.animal = ANIMALS[data.animal] ? data.animal : "";
+        profile.passed = data.passed === true;
+        profile.aquarium = Array.isArray(data.aquarium) ? data.aquarium.filter(validPlacedItem).slice(0, 80) : [];
+        profile.dirt = Number.isFinite(data.dirt) ? Math.max(0, Math.min(100, data.dirt)) : 0;
+        profile.dirtAt = Number.isFinite(data.dirtAt) && data.dirtAt > 0 ? data.dirtAt : Date.now();
+        profile.availability = {};
+        if (data.availability && typeof data.availability === "object") {
+          Object.keys(data.availability).forEach(function (key) {
+            if (/^\d{4}-\d{2}-\d{2}\|(manana|tarde|noche)$/.test(key) && ["yes", "maybe", "no", "any"].indexOf(data.availability[key]) !== -1) {
+              profile.availability[key] = data.availability[key];
+            }
+          });
+        }
+        return profile;
+      }
+      function updateCloudButton() {
+        const button = document.getElementById("navSync");
+        if (!button) return;
+        let label = "Iniciar sesión para sincronizar entre móviles";
+        let icon = "☁️";
+        if (!isCloudConfigured()) label = "Sincronización sin configurar: consulta el README";
+        else if (cloudStatus === "loading") { label = "Conectando con Firebase…"; icon = "☁️…"; }
+        else if (cloudStatus === "syncing") { label = "Conectando con la pecera compartida…"; icon = "☁️…"; }
+        else if (cloudStatus === "connected" && firebaseUser) {
+          const person = PEOPLE[authProfileId];
+          label = "Sincronización activa como " + (person ? person.name : firebaseUser.email) + ". Pulsa para desconectar.";
+          icon = "☁️✓";
+        } else if (cloudStatus === "error") { label = "Error de sincronización. Pulsa para volver a intentar."; icon = "☁️!"; }
+        button.textContent = icon;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
+      function reportCloudError(error, message) {
+        cloudStatus = "error";
+        console.error(message, error);
+        notify(message);
+        updateCloudButton();
+      }
+      function queueRemoteProfileWrite(id) {
+        if (!cloudReady || !firebaseUser || id !== authProfileId || !firebaseApi) return;
+        if (cloudWriteTimers.has(id)) clearTimeout(cloudWriteTimers.get(id));
+        cloudWriteTimers.set(id, setTimeout(async function () {
+          cloudWriteTimers.delete(id);
+          if (!cloudReady || !firebaseUser || id !== authProfileId) return;
+          try {
+            await firebaseApi.setDoc(firebaseApi.doc(firestoreDb, "profiles", id), remoteProfileData(state.people[id]));
+          } catch (error) {
+            reportCloudError(error, "No se pudo guardar en la nube. Comprueba las reglas de Firestore y tu conexión.");
+          }
+        }, 700));
+      }
+      async function seedOwnProfileIfMissing() {
+        const id = authProfileId;
+        if (!id || !firebaseUser || !firebaseApi) return;
+        const profileRef = firebaseApi.doc(firestoreDb, "profiles", id);
+        await firebaseApi.runTransaction(firestoreDb, async function (transaction) {
+          const existing = await transaction.get(profileRef);
+          if (!existing.exists()) transaction.set(profileRef, remoteProfileData(state.people[id]));
+        });
+      }
+      function subscribeProfiles() {
+        if (unsubscribeProfiles) unsubscribeProfiles();
+        cloudReady = false;
+        cloudInitialSnapshot = false;
+        const userProfileId = authProfileId;
+        unsubscribeProfiles = firebaseApi.onSnapshot(firebaseApi.collection(firestoreDb, "profiles"), function (snapshot) {
+          const isInitial = !cloudInitialSnapshot;
+          cloudInitialSnapshot = true;
+          let ownProfileExists = false;
+          cloudApplyingRemote = true;
+          snapshot.forEach(function (profileSnapshot) {
+            if (!PEOPLE[profileSnapshot.id]) return;
+            state.people[profileSnapshot.id] = normalizeRemoteProfile(profileSnapshot.data());
+            if (profileSnapshot.id === userProfileId) ownProfileExists = true;
+          });
+          persistLocalState();
+          cloudApplyingRemote = false;
+          if (isInitial) {
+            cloudStatus = "syncing";
+            updateCloudButton();
+            render();
+            seedOwnProfileIfMissing().then(function () {
+              if (!firebaseUser || authProfileId !== userProfileId) return;
+              cloudReady = true;
+              cloudStatus = "connected";
+              updateCloudButton();
+              render();
+              if (!ownProfileExists) notify("Pecera y disponibilidad conectadas. 🐚");
+            }).catch(function (error) {
+              reportCloudError(error, "No se pudo iniciar el perfil en Firestore. Revisa las reglas configuradas.");
+            });
+            return;
+          }
+          cloudStatus = cloudReady ? "connected" : "syncing";
+          updateCloudButton();
+          render();
+        }, function (error) {
+          cloudReady = false;
+          reportCloudError(error, "No se pudieron leer los datos compartidos. Revisa la conexión y las reglas de Firestore.");
+        });
+      }
+      async function initCloudSync() {
+        if (!isCloudConfigured()) {
+          cloudStatus = "unconfigured";
+          updateCloudButton();
+          return;
+        }
+        cloudStatus = "loading";
+        updateCloudButton();
+        try {
+          const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/";
+          const modules = await Promise.all([
+            import(base + "firebase-app.js"),
+            import(base + "firebase-auth.js"),
+            import(base + "firebase-firestore.js")
+          ]);
+          const appSdk = modules[0], authSdk = modules[1], firestoreSdk = modules[2];
+          firebaseApi = {
+            GoogleAuthProvider: authSdk.GoogleAuthProvider,
+            getAuth: authSdk.getAuth,
+            getRedirectResult: authSdk.getRedirectResult,
+            onAuthStateChanged: authSdk.onAuthStateChanged,
+            signInWithRedirect: authSdk.signInWithRedirect,
+            signOut: authSdk.signOut,
+            collection: firestoreSdk.collection,
+            doc: firestoreSdk.doc,
+            getFirestore: firestoreSdk.getFirestore,
+            onSnapshot: firestoreSdk.onSnapshot,
+            runTransaction: firestoreSdk.runTransaction,
+            setDoc: firestoreSdk.setDoc
+          };
+          const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(CLOUD_CONFIG.firebaseConfig);
+          firebaseAuth = firebaseApi.getAuth(app);
+          firestoreDb = firebaseApi.getFirestore(app);
+          firebaseApi.getRedirectResult(firebaseAuth).catch(function (error) {
+            reportCloudError(error, "No se completó el inicio de sesión. Comprueba el dominio autorizado de Firebase.");
+          });
+          firebaseApi.onAuthStateChanged(firebaseAuth, function (user) {
+            if (unsubscribeProfiles) { unsubscribeProfiles(); unsubscribeProfiles = null; }
+            cloudWriteTimers.forEach(function (timer) { clearTimeout(timer); });
+            cloudWriteTimers.clear();
+            cloudReady = false;
+            cloudInitialSnapshot = false;
+            if (!user) {
+              firebaseUser = null;
+              authProfileId = "";
+              cloudStatus = "signed-out";
+              updateCloudButton();
+              return;
+            }
+            const email = (user.email || "").toLowerCase();
+            const profileId = Object.keys(PEOPLE).find(function (id) {
+              return String(CLOUD_CONFIG.allowedEmails[id] || "").trim().toLowerCase() === email;
+            });
+            if (!profileId) {
+              firebaseUser = null;
+              authProfileId = "";
+              cloudStatus = "error";
+              updateCloudButton();
+              notify("Esta cuenta no está autorizada. Usa uno de los tres correos configurados.");
+              firebaseApi.signOut(firebaseAuth).catch(function (error) {
+                console.error("No se pudo cerrar la sesión no autorizada.", error);
+              });
+              return;
+            }
+            firebaseUser = user;
+            authProfileId = profileId;
+            state.current = profileId;
+            persistLocalState();
+            cloudStatus = "syncing";
+            updateCloudButton();
+            render();
+            subscribeProfiles();
+          });
+        } catch (error) {
+          reportCloudError(error, "No se pudo cargar Firebase. Comprueba la configuración y tu conexión.");
+        }
+      }
+      function activeQuizAnimal() { return catalogQuizMode ? ANIMALS[catalogAnimalId] : currentAnimal(); }
       function hasPassed() { const profile = currentProfile(); return Boolean(profile && profile.passed); }
       function requirePassed() {
         if (hasPassed()) return true;
@@ -752,7 +1329,7 @@
           image.style.transitionDuration = "";
           setFishPosition(image, item);
           motion.nextMoveAt = Date.now() + randomBetween(2200, 6500);
-          saveState();
+          saveState(false);
           scheduleFishMovement(item);
         }, duration + 80);
       }
@@ -776,7 +1353,7 @@
           const item = profile.aquarium[Number(image.dataset.itemIndex)];
           if (item && settleFishMovement(image, item)) changed = true;
         });
-        if (changed) saveState();
+        if (changed) saveState(false);
       }
       function esc(value) {
         return String(value).replace(/[&<>"']/g, function (char) {
@@ -784,20 +1361,21 @@
         });
       }
       function progressWidth() {
-        const widths = { welcome: 0, people: 12, animal: 25, reveal: 38, quizStart: 50, quiz: 62, graduation: 75, aquarium: 87, calendar: 100, shared: 100 };
+        const widths = { welcome: 0, people: 12, animal: 25, reveal: 38, quizStart: 50, quiz: 62, graduation: 75, aquarium: 87, calendar: 100, shared: 100, tests: 100 };
         return widths[screenName] || 0;
       }
       function render() {
         settleVisibleFish();
         document.getElementById("progress").style.width = progressWidth() + "%";
+        updateCloudButton();
         const unlocked = hasPassed();
-        ["navTank", "navCalendar"].forEach(function (id) {
+        ["navTank", "navCalendar", "navTests"].forEach(function (id) {
           const button = document.getElementById(id);
           button.disabled = !unlocked;
-          button.title = unlocked ? (id === "navTank" ? "Peceras" : "Agenda") : "Supera el examen para desbloquear esta sección";
+          button.title = unlocked ? (id === "navTank" ? "Peceras" : id === "navCalendar" ? "Agenda" : "Catálogo de tests") : "Supera el examen para desbloquear esta sección";
         });
         const page = {
-          welcome: renderWelcome, people: renderPeople, animal: renderAnimals, reveal: renderReveal,
+          welcome: renderWelcome, people: renderPeople, animal: renderAnimals, tests: renderTestCatalog, reveal: renderReveal,
           quizStart: renderQuizStart, quiz: renderQuiz, graduation: renderGraduation,
           aquarium: renderAquarium, calendar: renderCalendar, shared: renderShared
         }[screenName] || renderWelcome;
@@ -863,6 +1441,20 @@
           }).join("")}</div>${rosterHTML()}
         </div>`;
       }
+      function renderTestCatalog() {
+        return `<div class="test-catalog-screen mobile-screen">
+          <div><p class="eyebrow">Biblioteca de la expedición</p><h2>Catálogo de tests</h2>
+          <p class="lede">Elige una criatura para hacer su test de tres preguntas. Son prácticas opcionales: no cambian tu animal ni el progreso de tu misión.</p></div>
+          <div class="animal-grid test-catalog-grid">${Object.keys(ANIMALS).map(function (id) {
+            const animal = ANIMALS[id];
+            return `<button class="choice-card animal-card" data-catalog-animal="${id}" aria-label="Hacer el test de ${animal.name}">
+              <img src="${animal.image}" alt="" loading="lazy">
+              <span><strong>${animal.name}</strong><small>3 preguntas · Test marino</small></span>
+            </button>`;
+          }).join("")}</div>
+          <div class="button-row"><button class="secondary" data-action="closeTests">← Volver a la misión</button></div>
+        </div>`;
+      }
       function renderReveal() {
         const animal = currentAnimal();
         if (!animal) return renderAnimals();
@@ -882,13 +1474,15 @@
         </div>`;
       }
       function renderQuiz() {
-        const animal = currentAnimal();
+        const animal = activeQuizAnimal();
         const question = animal.quiz[quizIndex];
-        const feedback = quizFeedback ? `<div class="feedback ${quizFeedback.correct ? "good" : "bad"}">${quizFeedback.text}${quizFeedback.correct ? `<div class="button-row"><button class="secondary" data-action="nextQuestion">${quizIndex === 2 ? "VER MI RESULTADO →" : "SIGUIENTE PREGUNTA →"}</button></div>` : `<div class="button-row"><button class="secondary" data-action="retry">INTENTAR OTRA VEZ ↻</button></div>`}</div>` : "";
+        const answerOrder = quizAnswerOrder.length ? quizAnswerOrder : question[1].map(function (_, index) { return index; });
+        const nextLabel = catalogQuizMode && quizIndex === 2 ? "VOLVER AL CATÁLOGO ↩" : quizIndex === 2 ? "VER MI RESULTADO →" : "SIGUIENTE PREGUNTA →";
+        const feedback = quizFeedback ? `<div class="feedback ${quizFeedback.correct ? "good" : "bad"}">${quizFeedback.text}${quizFeedback.correct ? `<div class="button-row"><button class="secondary" data-action="nextQuestion">${nextLabel}</button></div>` : `<div class="button-row"><button class="secondary" data-action="retry">INTENTAR OTRA VEZ ↻</button></div>`}</div>` : "";
         return `<div class="quiz-screen mobile-screen">
-          <div class="center"><p class="eyebrow">Examen de admisión · ${animal.emoji} ${animal.name}</p><div class="step-dots">${[0,1,2].map(function (index) { return `<i class="${index < quizIndex ? "done" : ""}"></i>`; }).join("")}</div></div>
+          <div class="center"><p class="eyebrow">${catalogQuizMode ? "Test libre" : "Examen de admisión"} · ${animal.emoji} ${animal.name}</p><div class="step-dots">${[0,1,2].map(function (index) { return `<i class="${index < quizIndex ? "done" : ""}"></i>`; }).join("")}</div></div>
           <div class="question-card"><p class="eyebrow">Pregunta ${quizIndex + 1} / 3</p><h3>${question[0]}</h3>
-          <div class="answers">${question[1].map(function (answer, index) { return `<button class="answer" data-answer="${index}">${String.fromCharCode(65 + index)} · ${answer}</button>`; }).join("")}</div>${feedback}</div>
+          <div class="answers">${answerOrder.map(function (answerIndex, index) { return `<button class="answer" data-answer="${answerIndex}">${String.fromCharCode(65 + index)} · ${question[1][answerIndex]}</button>`; }).join("")}</div>${feedback}</div>
         </div>`;
       }
       function renderGraduation() {
@@ -897,7 +1491,7 @@
           <h1>🌊 ¡Sabía que lo harías!</h1><p>Bueno… más o menos. Jajajaj es broma.</p>
           <h2>Te quiero. 🫶</h2><p>Has demostrado que eres una criatura marina <b>mínimamente cualificada</b> y estás autorizada para participar en la:</p>
           <h3>🐚 Convención de Xoxitos 🐚</h3><div class="quote-box">${animal ? animal.emoji + " " + animal.name : ""} certificada, con honores discutibles.</div>
-          <p>Ahora solo queda una pequeña cuestión…</p><h2>ENCONTRAR UN PUTO DÍA EN QUE LAS TRES PODAMOS.</h2>
+          <p>Ahora solo queda una pequeña cuestión…</p><h2>ENCONTRAR UN PUTO DÍA EN QUE LAS TRES PODAMOS LLAMARNOS.</h2>
           <div class="button-row"><button class="primary" data-action="goTank">🐠 me la pela quier HACER MI PECERA</button><button class="secondary" data-action="goCalendar">vaaale voy AL CALENDARIO (aburrida)</button></div></div>`;
       }
       function placedItemsHTML(items, editable) {
@@ -925,37 +1519,39 @@
       function renderAquarium() {
         const person = PEOPLE[currentId()];
         const profile = currentProfile(), aquarium = profile.aquarium;
-        if (updateDirt(profile)) saveState();
+        const editable = canEditCurrentProfile();
+        if (editable && updateDirt(profile)) saveState(false);
         const dirt = Math.round(profile.dirt);
         const selected = Number.isInteger(selectedItemIndex) ? aquarium[selectedItemIndex] : null;
         const tools = ASSETS[activeToolCategory];
+        const objectToolbar = editable ? `<div class="object-toolbar" aria-label="Controles del objeto seleccionado">
+          ${selected ? `<span class="object-toolbar-label">🔧 ${esc(selected.label || "Objeto")} · ${Math.round((selected.size || 1) * 100)}%</span>
+            <button class="tank-icon-button" data-action="sizeDown" title="Hacer más pequeño" aria-label="Hacer más pequeño">➖</button>
+            <button class="tank-icon-button" data-action="sizeUp" title="Hacer más grande" aria-label="Hacer más grande">➕</button>
+            <button class="tank-icon-button" data-action="rotateLeft" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button>
+            <button class="tank-icon-button" data-action="rotateRight" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button>
+            <button class="tank-icon-button" data-action="sendBack" title="Mandar atrás" aria-label="Mandar atrás">⏬</button>
+            <button class="tank-icon-button" data-action="bringFront" title="Traer adelante" aria-label="Traer adelante">⏫</button>
+            <button class="tank-icon-button" data-action="removeSelected" title="Quitar objeto" aria-label="Quitar objeto">🗑️</button>
+            <button class="tank-icon-button" data-action="deselectItem" title="Deseleccionar objeto" aria-label="Deseleccionar objeto">✖️</button>` : `<span class="object-toolbar-label"></span>`}
+        </div>` : "";
+        const careToolbar = editable ? `<div class="care-toolbar" aria-label="Cuidado y opciones de la pecera">
+          <button class="tank-icon-button" data-action="cleanTank" title="Limpiar el agua" aria-label="Limpiar el agua">🧽</button>
+          <button class="tank-icon-button" data-action="feedFish" title="Dar de comer a los peces" aria-label="Dar de comer a los peces">🍤</button>
+          <button class="tank-icon-button" data-action="removeAll" title="Vaciar objetos" aria-label="Vaciar objetos">🧺</button>
+          <button class="tank-icon-button" data-action="shareProfile" title="Compartir pecera" aria-label="Compartir pecera">🔗</button>
+          <button class="tank-icon-button" data-action="goCalendar" title="Ir al calendario" aria-label="Ir al calendario">📅</button>
+        </div>` : "";
+        const editorControls = editable ? `<p class="tiny muted">${selected ? "Toca el objeto otra vez o ✖️ para deseleccionarlo." : selectedTool ? "Toca ✖️ en la bandeja para cancelar este elemento." : "Arrastra los objetos en el agua; toca un pez para ver sus controles."}</p>
+          <div class="tool-tabs">${[["peces","🐟","Peces"],["plantas","🌿","Algas y corales"],["adornos","💎","Tesoros"]].map(function (entry) { return `<button class="tool-tab ${activeToolCategory === entry[0] ? "active" : ""}" data-category="${entry[0]}" title="${entry[2]}" aria-label="${entry[2]}">${entry[1]}</button>`; }).join("")}</div>
+          ${selectedTool ? `<div class="toolbox-heading"><button class="tank-icon-button" data-action="clearTool" title="Deseleccionar ${esc(selectedTool.label)}" aria-label="Deseleccionar ${esc(selectedTool.label)}">✖️</button></div>` : ""}
+          <div class="toolbox" aria-label="Elementos disponibles">${tools.map(function (entry) { const selected = selectedTool && selectedTool.file === entry[0]; return `<button class="tool-item ${selected ? "selected" : ""}" data-tool="${entry[0]}" data-label="${entry[1]}" title="${entry[1]}" aria-label="${entry[1]}" aria-pressed="${selected ? "true" : "false"}"><img src="assets/${entry[0]}" alt=""></button>`; }).join("")}</div>` :
+          `<p class="tiny muted">👀 Estás viendo la pecera de otra integrante. Solo ${PEOPLE[authProfileId].name} puede editarla; cambia la tripulación para volver a tu pecera.</p>`;
         return `<p class="eyebrow">Laboratorio de acuarios · ${person.emoji} ${person.name}</p><h2>Diseña tu pecera</h2>
           <p class="lede">Elige peces, algas, corales y tesoros para colocar. Arrastra los objetos para moverlos; selecciónalos para cambiar su tamaño, giro o capa.</p>
           <div class="profile-strip"><label for="profileSelect"><b>Tripulación:</b></label><select class="profile-select" id="profileSelect">${Object.keys(PEOPLE).map(function (id) { return `<option value="${id}" ${id === currentId() ? "selected" : ""}>${PEOPLE[id].emoji} ${PEOPLE[id].name}</option>`; }).join("")}</select><span class="tiny">${aquarium.length} elementos</span></div>
           <div class="tank-care"><span>${dirt < 20 ? "💧 Agua cristalina" : dirt < 55 ? "El agua empieza a ensuciarse" : dirt < 85 ? "🟤 Toca limpiar la pecera" : "🐠 ¡Tus peces necesitan agua limpia!"}</span><b>${dirt}%</b><meter class="cleanliness-meter" min="0" max="100" value="${dirt}" aria-label="Nivel de suciedad"></meter></div>
-          <div class="object-toolbar" aria-label="Controles del objeto seleccionado">
-            ${selected ? `<span class="object-toolbar-label">🔧 ${esc(selected.label || "Objeto")} · ${Math.round((selected.size || 1) * 100)}%</span>
-              <button class="tank-icon-button" data-action="sizeDown" title="Hacer más pequeño" aria-label="Hacer más pequeño">➖</button>
-              <button class="tank-icon-button" data-action="sizeUp" title="Hacer más grande" aria-label="Hacer más grande">➕</button>
-              <button class="tank-icon-button" data-action="rotateLeft" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button>
-              <button class="tank-icon-button" data-action="rotateRight" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button>
-              <button class="tank-icon-button" data-action="sendBack" title="Mandar atrás" aria-label="Mandar atrás">⏬</button>
-              <button class="tank-icon-button" data-action="bringFront" title="Traer adelante" aria-label="Traer adelante">⏫</button>
-              <button class="tank-icon-button" data-action="removeSelected" title="Quitar objeto" aria-label="Quitar objeto">🗑️</button>
-              <button class="tank-icon-button" data-action="deselectItem" title="Deseleccionar objeto" aria-label="Deseleccionar objeto">✖️</button>` : `<span class="object-toolbar-label"></span>`}
-          </div>
-          <div class="care-toolbar" aria-label="Cuidado y opciones de la pecera">
-            <button class="tank-icon-button" data-action="cleanTank" title="Limpiar el agua" aria-label="Limpiar el agua">🧽</button>
-            <button class="tank-icon-button" data-action="feedFish" title="Dar de comer a los peces" aria-label="Dar de comer a los peces">🍤</button>
-            <button class="tank-icon-button" data-action="removeAll" title="Vaciar objetos" aria-label="Vaciar objetos">🧺</button>
-            <button class="tank-icon-button" data-action="shareProfile" title="Compartir pecera" aria-label="Compartir pecera">🔗</button>
-            <button class="tank-icon-button" data-action="goCalendar" title="Ir al calendario" aria-label="Ir al calendario">📅</button>
-          </div>
-          ${tankHTML(aquarium, true, dirt)}
-          <p class="tiny muted">${selected ? "Toca el objeto otra vez o ✖️ para deseleccionarlo." : selectedTool ? "Toca ✖️ en la bandeja para cancelar este elemento." : "Arrastra los objetos en el agua; toca un pez para ver sus controles."}</p>
-          <div class="tool-tabs">${[["peces","🐟","Peces"],["plantas","🌿","Algas y corales"],["adornos","💎","Tesoros"]].map(function (entry) { return `<button class="tool-tab ${activeToolCategory === entry[0] ? "active" : ""}" data-category="${entry[0]}" title="${entry[2]}" aria-label="${entry[2]}">${entry[1]}</button>`; }).join("")}</div>
-          ${selectedTool ? `<div class="toolbox-heading"><button class="tank-icon-button" data-action="clearTool" title="Deseleccionar ${esc(selectedTool.label)}" aria-label="Deseleccionar ${esc(selectedTool.label)}">✖️</button></div>` : ""}
-          <div class="toolbox" aria-label="Elementos disponibles">${tools.map(function (entry) { const selected = selectedTool && selectedTool.file === entry[0]; return `<button class="tool-item ${selected ? "selected" : ""}" data-tool="${entry[0]}" data-label="${entry[1]}" title="${entry[1]}" aria-label="${entry[1]}" aria-pressed="${selected ? "true" : "false"}"><img src="assets/${entry[0]}" alt=""></button>`; }).join("")}</div>
+          ${objectToolbar}${careToolbar}${tankHTML(aquarium, editable, dirt)}${editorControls}
           <p class="tiny muted">El agua se ensucia poco a poco mientras pasa el tiempo. Limpiarla la deja cristalina; a tus peces les encanta que les des de comer. 💙</p>`;
       }
       function mondayOf(date) {
@@ -997,6 +1593,7 @@
       }
       function renderCalendar() {
         const dates = weekDates(), matches = getMatches(dates);
+        const editable = canEditCurrentProfile();
         const heading = dateLabel(dates[0], { day: "numeric", month: "short" }) + " – " + dateLabel(dates[6], { day: "numeric", month: "short" });
         const rows = SLOTS.map(function (slot) {
           return `<tr><th class="slot-label">${slot[1]}</th>${dates.map(function (date) {
@@ -1006,7 +1603,7 @@
               return `<img src="${img}" alt="${PEOPLE[id].name}" title="${PEOPLE[id].name}: ${STATUS_LABEL[cellStatus(id, key, slot[0])]}">`;
             }).join("");
             const statusMark = { yes: "✓", maybe: "?", no: "×", any: "=" }[status] || "＋";
-            return `<td><button class="slot-button ${status}" data-date="${key}" data-slot="${slot[0]}" aria-label="${dateLabel(date, { weekday: "long", day: "numeric", month: "long" })}, ${slot[1]}. ${STATUS_LABEL[status]}">
+            return `<td><button class="slot-button ${status}" data-date="${key}" data-slot="${slot[0]}" ${editable ? "" : "disabled"} aria-label="${dateLabel(date, { weekday: "long", day: "numeric", month: "long" })}, ${slot[1]}. ${STATUS_LABEL[status]}${editable ? "" : ". Solo lectura"}">
               <span class="slot-avatars">${icons}</span><span class="slot-label-text">${statusMark}</span></button></td>`;
           }).join("")}</tr>`;
         }).join("");
@@ -1015,13 +1612,13 @@
         }).join("")}</ol>` : `<p class="tiny muted">Todavía no hay disponibilidad marcada. ¡Empezad tocando las casillas!</p>`;
         return `<div class="calendar-screen mobile-screen"><p class="eyebrow">Operación · Encontrar un día</p><h2>📅 El calendario de la tripulación</h2>
           <div class="profile-strip"><label for="profileSelect"><b>Estoy marcando como:</b></label><select class="profile-select" id="profileSelect">${Object.keys(PEOPLE).map(function (id) { return `<option value="${id}" ${id === currentId() ? "selected" : ""}>${PEOPLE[id].emoji} ${PEOPLE[id].name}</option>`; }).join("")}</select></div>
-          <p class="lede">Toca una casilla para indicar tu disponibilidad. Toca varias veces para cambiar: bien → podría → no puedo → me da igual → borrar.</p>
+          <p class="lede">${editable ? "Toca una casilla para indicar tu disponibilidad. Toca varias veces para cambiar: bien → podría → no puedo → me da igual → borrar." : "Estás viendo la disponibilidad de otra integrante. Solo puedes editar tus propias casillas."}</p>
           <div class="availability-legend"><div class="legend-item"><b>🟢</b> Me viene bien</div><div class="legend-item"><b>🟡</b> Podría ser</div><div class="legend-item"><b>🔴</b> No puedo</div><div class="legend-item"><b>⚪</b> Me da igual</div></div>
           <div class="week-nav"><button class="secondary" data-action="prevWeek">← Semana anterior</button><b class="tiny">${heading}</b><button class="secondary" data-action="nextWeek">Semana siguiente →</button></div>
           <div class="calendar-wrap"><table class="calendar"><thead><tr><th>Momento</th>${dates.map(function (date) { return `<th>${dateLabel(date, { weekday: "short" }).toUpperCase()}<br>${dateLabel(date, { day: "numeric" })}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
           <h3>🔬 Análisis de convergencia</h3>${matchesHTML}
-          <div class="button-row"><button class="primary" data-action="shareProfile">🔗 Compartir mi disponibilidad</button><button class="secondary" data-action="createMeet">🎥 Crear videollamada</button></div>
-          <div class="share-note"><b>¿Como ver el calendario y los peces de todas desde tu móvil?</b> Los cambios se guardan en el dispositivo. Para reunirlos sin servidor(no hay pq hay q pagar chicas lo siento), cada una comparte su enlace de actualización en vuestro chat; al abrirlo, se importa su disponibilidad y pecera en ese móvil, creo :).</div>
+          <div class="button-row"><button class="primary" data-action="shareProfile" ${editable ? "" : "disabled"}>🔗 Compartir mi disponibilidad</button><button class="secondary" data-action="createMeet">🎥 Crear videollamada</button></div>
+          <div class="share-note"><b>🌐 Calendario y peceras compartidos</b> ${cloudReady ? "La sincronización está activa: los cambios se actualizan automáticamente en los móviles de las tres." : isCloudConfigured() ? "Pulsa ☁️ arriba e inicia sesión con tu cuenta autorizada para activar la sincronización." : "Para activar la sincronización automática, configura Firebase siguiendo los pasos del README. Mientras tanto, los cambios solo se guardan en este dispositivo."}</div>
           <h3>🐠 Tripulación</h3>${rosterHTML()}
           <div class="section-nav"><button class="nav-button" data-action="goTank">🐠 Ver y diseñar peceras</button></div>
         </div>`;
@@ -1053,12 +1650,22 @@
             setScreen("reveal");
           });
         });
+        root.querySelectorAll("[data-catalog-animal]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            catalogAnimalId = button.dataset.catalogAnimal;
+            catalogQuizMode = true;
+            quizIndex = 0;
+            quizAnswerOrder = shuffledAnswerOrder(ANIMALS[catalogAnimalId].quiz[quizIndex]);
+            quizFeedback = null;
+            setScreen("quiz");
+          });
+        });
         root.querySelectorAll("[data-answer]").forEach(function (button) {
           button.addEventListener("click", function () {
-            const animal = currentAnimal(), correct = Number(button.dataset.answer) === animal.quiz[quizIndex][2];
+            const animal = activeQuizAnimal(), correct = Number(button.dataset.answer) === animal.quiz[quizIndex][2];
             quizFeedback = correct
-              ? { correct: true, text: `<b>✅ CORRECTO.</b><br>${quizIndex === 0 ? "Ves como cuando quieres eres una criatura marina competente." : quizIndex === 1 ? "Empiezas a preocuparme. Igual sabes demasiado sobre tu especie." : "🎉 3/3. Examen superado. Tampoco era exactamente el examen de acceso a la NASA, pero estamos orgullosas de ti."}` }
-              : { correct: false, text: `<b>❌ ${quizIndex === 0 ? "INCORRECTOoooooo" : "NO"}.</b><br>${quizIndex === 0 ? "¿Pero tú qué clase de criatura pretendes ser?" : "No pasa nada. Nadie tiene por qué enterarse."}` };
+              ? { correct: true, text: `<b>✅ ${randomMessage(CORRECT_MESSAGES)}</b><br>${quizIndex === 2 ? (catalogQuizMode ? "🎉 3/3. Test superado. Tu misión principal sigue exactamente donde la dejaste." : "🎉 3/3. Examen superado. Tampoco era exactamente el examen de acceso a la NASA, pero estamos orgullosas de ti.") : "Siguiente pregunta, xoxito. La comisión está empezando a ponerse nerviosa."}` }
+              : { correct: false, text: `<b>❌ ${randomMessage(WRONG_MESSAGES)}</b><br>Inténtalo otra vez, xoxito. La pregunta no se mueve hasta que la conquistes.` };
             render();
           });
         });
@@ -1149,6 +1756,7 @@
         });
         root.querySelectorAll("[data-date]").forEach(function (button) {
           button.addEventListener("click", function () {
+            if (!canEditCurrentProfile()) return;
             const profile = currentProfile(), key = button.dataset.date + "|" + button.dataset.slot;
             const index = STATUSES.indexOf(profile.availability[key] || "");
             const next = STATUSES[(index + 1) % STATUSES.length];
@@ -1224,7 +1832,7 @@
           tank.appendChild(heart);
           setTimeout(function () { image.classList.remove("happy"); heart.remove(); }, 1900);
         });
-        notify("¡Ñam! Tus pececitos aman la comida 🥰");
+        notify("¡Ñam! 🥰");
       }
       function emitFishBubble() {
         if (screenName !== "aquarium" || Math.random() > .72) return;
@@ -1260,16 +1868,45 @@
       }
       function action(name) {
         if (name === "begin") setScreen("people");
+        if (name === "openTests") {
+          if (!requirePassed()) return;
+          if (screenName !== "tests" && !catalogQuizMode) testReturnScreen = screenName;
+          catalogAnimalId = "";
+          catalogQuizMode = false;
+          setScreen("tests");
+        }
+        if (name === "closeTests") setScreen(testReturnScreen);
         if (name === "quizIntro") setScreen("quizStart");
-        if (name === "startQuiz") { quizIndex = 0; quizFeedback = null; setScreen("quiz"); }
+        if (name === "startQuiz") {
+          quizIndex = 0;
+          catalogAnimalId = "";
+          catalogQuizMode = false;
+          quizAnswerOrder = shuffledAnswerOrder(currentAnimal().quiz[quizIndex]);
+          quizFeedback = null;
+          setScreen("quiz");
+        }
         if (name === "retry") { quizFeedback = null; render(); }
         if (name === "nextQuestion") {
           if (quizIndex >= 2) {
-            currentProfile().passed = true;
-            saveState();
-            setScreen("graduation");
+            if (catalogQuizMode) {
+              catalogAnimalId = "";
+              catalogQuizMode = false;
+              quizIndex = 0;
+              quizAnswerOrder = [];
+              quizFeedback = null;
+              setScreen("tests");
+            } else {
+              currentProfile().passed = true;
+              saveState();
+              setScreen("graduation");
+            }
           }
-          else { quizIndex += 1; quizFeedback = null; render(); }
+          else {
+            quizIndex += 1;
+            quizAnswerOrder = shuffledAnswerOrder(currentAnimal().quiz[quizIndex]);
+            quizFeedback = null;
+            render();
+          }
         }
         if (name === "goTank" && requirePassed()) setScreen("aquarium");
         if (name === "goCalendar" && requirePassed()) setScreen("calendar");
@@ -1368,16 +2005,47 @@
       document.getElementById("navCalendar").addEventListener("click", function () {
         if (requirePassed()) setScreen("calendar");
       });
+      document.getElementById("navTests").addEventListener("click", function () {
+        action("openTests");
+      });
+      document.getElementById("navSync").addEventListener("click", async function () {
+        if (!isCloudConfigured()) {
+          notify("Firebase aún no está configurado. Sigue la guía del README para conectar la sincronización.");
+          return;
+        }
+        if (!firebaseAuth || !firebaseApi) {
+          if (cloudStatus === "error") { initCloudSync(); return; }
+          notify("Firebase se está cargando; inténtalo de nuevo en un momento.");
+          return;
+        }
+        try {
+          if (firebaseUser && cloudStatus === "error") {
+            cloudStatus = "syncing";
+            updateCloudButton();
+            subscribeProfiles();
+            return;
+          }
+          if (firebaseUser) {
+            await firebaseApi.signOut(firebaseAuth);
+            notify("Sesión cerrada. Los cambios nuevos solo se guardarán en este dispositivo.");
+          } else {
+            await firebaseApi.signInWithRedirect(firebaseAuth, new firebaseApi.GoogleAuthProvider());
+          }
+        } catch (error) {
+          reportCloudError(error, "No se pudo iniciar sesión. Revisa el proveedor Google y el dominio autorizado.");
+        }
+      });
       if (importProfile()) screenName = "shared";
       else if (currentId()) screenName = "people";
       setInterval(function () {
-        if (screenName === "aquarium" && updateDirt(currentProfile())) {
-          saveState();
+        if (screenName === "aquarium" && canEditCurrentProfile() && updateDirt(currentProfile())) {
+          saveState(false);
           render();
         }
       }, 5000);
       setInterval(emitFishBubble, 5000);
       render();
+      initCloudSync();
     }());
   </script>
 </body>

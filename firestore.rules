@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isFriend() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "INES_GOOGLE_EMAIL",
+          "FIONA_GOOGLE_EMAIL",
+          "AITANA_GOOGLE_EMAIL"
+        ];
+    }
+
+    function ownsProfile(profileId) {
+      return isFriend() && (
+        (profileId == "ines" && request.auth.token.email == "INES_GOOGLE_EMAIL")
+        || (profileId == "fiona" && request.auth.token.email == "FIONA_GOOGLE_EMAIL")
+        || (profileId == "aitana" && request.auth.token.email == "AITANA_GOOGLE_EMAIL")
+      );
+    }
+
+    function validProfile() {
+      return request.resource.data.keys().hasOnly([
+          "animal", "passed", "aquarium", "availability", "dirt", "dirtAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "animal", "passed", "aquarium", "availability", "dirt", "dirtAt"
+        ])
+        && request.resource.data.animal is string
+        && request.resource.data.passed is bool
+        && request.resource.data.aquarium is list
+        && request.resource.data.aquarium.size() <= 80
+        && request.resource.data.availability is map
+        && request.resource.data.availability.keys().size() <= 600
+        && request.resource.data.dirt is number
+        && request.resource.data.dirt >= 0
+        && request.resource.data.dirt <= 100
+        && request.resource.data.dirtAt is number;
+    }
+
+    match /profiles/{profileId} {
+      allow read: if isFriend() && profileId in ["ines", "fiona", "aitana"];
+      allow create, update: if ownsProfile(profileId) && validProfile();
+      allow delete: if false;
+    }
+  }
+}
