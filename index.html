@@ -1177,7 +1177,7 @@
       function reportCloudError(error, message) {
         cloudStatus = "error";
         console.error(message, error);
-        notify(message);
+        notify(message + (error && error.code ? " [" + error.code + "]" : ""));
         updateCloudButton();
       }
       function queueRemoteProfileWrite(id) {
@@ -1272,6 +1272,7 @@
             getAuth: authSdk.getAuth,
             getRedirectResult: authSdk.getRedirectResult,
             onAuthStateChanged: authSdk.onAuthStateChanged,
+            signInWithPopup: authSdk.signInWithPopup,
             signInWithRedirect: authSdk.signInWithRedirect,
             signOut: authSdk.signOut,
             collection: firestoreSdk.collection,
@@ -2134,7 +2135,7 @@
             await firebaseApi.signOut(firebaseAuth);
             notify("Sesión cerrada. Los cambios nuevos solo se guardarán en este dispositivo.");
           } else {
-            await firebaseApi.signInWithRedirect(firebaseAuth, new firebaseApi.GoogleAuthProvider());
+            await firebaseApi.signInWithPopup(firebaseAuth, new firebaseApi.GoogleAuthProvider());
           }
         } catch (error) {
           reportCloudError(error, "No se pudo iniciar sesión. Revisa el proveedor Google y el dominio autorizado.");
