@@ -528,6 +528,7 @@
         <button class="icon-button" id="navTank" type="button" aria-label="Ir a las peceras" title="Peceras">🐠</button>
         <button class="icon-button" id="navCalendar" type="button" aria-label="Ir al calendario" title="Agenda">📅</button>
         <button class="icon-button" id="navTests" type="button" aria-label="Abrir catálogo de tests" title="Catálogo de tests">?</button>
+        <button class="icon-button" id="navMusic" type="button" aria-label="Activar música de fondo" title="Activar música de fondo">🔇</button>
         <button class="icon-button" id="navSync" type="button" aria-label="Conectar sincronización" title="Sincronización Firebase">☁️</button>
       </div>
     </header>
@@ -992,6 +993,48 @@
       let toastTimer;
       const fishMotionStates = new WeakMap();
       const root = document.getElementById("screen");
+      const SOUND_FILES = {
+        click: "click_buton.mp3",
+        eat: "eat.mp3",
+        correct: "correct.mp3",
+        fail: "fail.mp3",
+        start: "startgame.mp3"
+      };
+      const backgroundMusic = new Audio("assets/background_music.mp3");
+      backgroundMusic.loop = true;
+      backgroundMusic.volume = 0.2;
+      backgroundMusic.preload = "none";
+      const soundPlayers = Object.create(null);
+      Object.keys(SOUND_FILES).forEach(function (name) {
+        const audio = new Audio("assets/" + SOUND_FILES[name]);
+        audio.preload = "auto";
+        soundPlayers[name] = audio;
+      });
+      function playSound(name) {
+        const audio = soundPlayers[name];
+        if (!audio) return;
+        audio.currentTime = 0;
+        audio.play().catch(function () {});
+      }
+      function startBackgroundMusic() {
+        if (!backgroundMusic.paused) return;
+        backgroundMusic.play().then(updateMusicButton).catch(updateMusicButton);
+      }
+      function updateMusicButton() {
+        const button = document.getElementById("navMusic");
+        if (!button) return;
+        const playing = !backgroundMusic.paused;
+        button.textContent = playing ? "🔊" : "🔇";
+        button.title = playing ? "Pausar música de fondo" : "Activar música de fondo";
+        button.setAttribute("aria-label", button.title);
+      }
+      document.addEventListener("click", function (event) {
+        const button = event.target.closest && event.target.closest("button");
+        if (!button || button.disabled) return;
+        if (button.id !== "navMusic") startBackgroundMusic();
+        if (button.matches('[data-action="begin"], [data-action="feedFish"], [data-answer]')) return;
+        playSound("click");
+      });
 
       function loadState() {
         try {
@@ -1716,6 +1759,7 @@
         root.querySelectorAll("[data-answer]").forEach(function (button) {
           button.addEventListener("click", function () {
             const animal = activeQuizAnimal(), correct = Number(button.dataset.answer) === animal.quiz[quizIndex][2];
+            playSound(correct ? "correct" : "fail");
             quizFeedback = correct
               ? { correct: true, text: `<b>✅ ${randomMessage(CORRECT_MESSAGES)}</b><br>${quizIndex === 2 ? (catalogQuizMode ? "🎉 3/3. Test superado. Tu misión principal sigue exactamente donde la dejaste." : "🎉 3/3. Examen superado. Tampoco era exactamente el examen de acceso a la NASA, pero estamos orgullosas de ti.") : "Siguiente pregunta, xoxito. La comisión está empezando a ponerse nerviosa."}` }
               : { correct: false, text: `<b>❌ ${randomMessage(WRONG_MESSAGES)}</b><br>Inténtalo otra vez, xoxito. La pregunta no se mueve hasta que la conquistes.` };
@@ -1857,6 +1901,7 @@
       function feedFish() {
         const fish = Array.from(document.querySelectorAll("#tankScene .tank-item.fish"));
         if (!fish.length) { notify("Añade primero algún pececito para darle de comer 🐟"); return; }
+        playSound("eat");
         const profile = currentProfile();
         updateDirt(profile);
         profile.dirt = Math.min(100, profile.dirt + 2);
@@ -1920,7 +1965,7 @@
         notify("¡Pecera reluciente! Tus peces te lo agradecen ");
       }
       function action(name) {
-        if (name === "begin") setScreen("people");
+        if (name === "begin") { playSound("start"); setScreen("people"); }
         if (name === "openTests") {
           if (!requirePassed()) return;
           if (screenName !== "tests" && !catalogQuizMode) testReturnScreen = screenName;
@@ -2060,6 +2105,13 @@
       });
       document.getElementById("navTests").addEventListener("click", function () {
         action("openTests");
+      });
+      document.getElementById("navMusic").addEventListener("click", function () {
+        if (backgroundMusic.paused) startBackgroundMusic();
+        else {
+          backgroundMusic.pause();
+          updateMusicButton();
+        }
       });
       document.getElementById("navSync").addEventListener("click", async function () {
         if (!isCloudConfigured()) {
