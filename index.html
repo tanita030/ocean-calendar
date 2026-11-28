@@ -106,7 +106,7 @@
     h2 { font-size: clamp(22px, 6vw, 32px); }
     h3 { font-size: 17px; }
     p { line-height: 1.62; }
-    .lede { font-size: 14px; }
+    .lede { font-size: 10px; }
     .tiny { font-size: 10px; line-height: 1.55; }
     .muted { color: #4a7087; }
     .highlight { background: linear-gradient(transparent 62%, #ffe29a 62%); font-weight: 900; }
@@ -408,6 +408,97 @@
       .portrait { width: 61px; height: 67px; }
       .panel { padding: 17px 14px; }
       .toolbox { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+      .mobile-screen {
+        min-height: calc(100vh - 220px);
+        min-height: max(480px, calc(100svh - 220px));
+      }
+      .mobile-screen h2 { margin-bottom: 12px; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; }
+      .mobile-screen .eyebrow { font-size: clamp(12px, 3.2vw, 14px); }
+      .mobile-screen .lede { font-size: clamp(16px, 4vw, 18px); line-height: 1.55; }
+      .mobile-screen p:not(.tiny) { font-size: 16px; line-height: 1.55; }
+      .mobile-screen .tiny { font-size: 12px; line-height: 1.5; }
+      .mobile-screen .quote-box { padding: 14px; font-size: 16px; line-height: 1.55; }
+      .mobile-screen .primary, .mobile-screen .secondary, .mobile-screen .answer {
+        padding: 13px 14px;
+        font-size: 14px;
+      }
+      .people-screen, .quiz-intro-screen, .reveal-screen, .graduation-screen {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 16px;
+      }
+      .people-grid { grid-template-columns: 1fr; gap: 12px; margin: 8px 0; }
+      .people-screen .choice-card {
+        min-height: 112px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 10px 12px;
+        text-align: left;
+      }
+      .people-screen .portrait { width: 82px; height: 88px; flex: 0 0 82px; }
+      .person-card-copy { display: grid; gap: 6px; }
+      .people-screen .choice-card strong { font-size: 17px; }
+      .people-screen .choice-card small { font-size: 13px; }
+      .people-screen .choice-card .tiny { font-size: 12px; }
+      .animal-grid { gap: 9px; margin: 12px 0; }
+      .animal-card { min-height: 105px; padding: 9px; gap: 8px; }
+      .animal-card img { width: 66px; height: 66px; flex-basis: 66px; }
+      .animal-card strong { font-size: 14px; }
+      .animal-card small { font-size: 11px; line-height: 1.35; }
+      .animal-selection-screen .roster-chip { font-size: 12px; }
+      .reveal-screen .animal-hero { width: min(230px, 65vw); height: 175px; }
+      .reveal-screen .button-row, .quiz-intro-screen .button-row, .graduation-screen .button-row { margin-top: 8px; }
+      .quiz-screen { display: flex; min-height: max(480px, calc(100svh - 220px)); flex-direction: column; justify-content: space-evenly; gap: 16px; }
+      .quiz-screen .step-dots { gap: 12px; margin: 10px 0; }
+      .quiz-screen .step-dots i { width: 18px; height: 18px; }
+      .quiz-screen .question-card { width: 100%; margin: 0; padding: 24px 18px; }
+      .quiz-screen .question-card h3 { margin-bottom: 22px; font-size: clamp(22px, 6vw, 27px); line-height: 1.35; }
+      .quiz-screen .answers { gap: 14px; }
+      .quiz-screen .answer { min-height: 64px; padding: 16px 14px; font-size: clamp(16px, 4.4vw, 18px); }
+      .quiz-screen .feedback { font-size: 16px; }
+      .calendar-screen h3 { margin: 18px 0 10px; font-size: 19px; }
+      .calendar-screen .profile-select { padding: 9px; font-size: 14px; }
+      .calendar-screen .availability-legend { gap: 8px; margin: 14px 0; }
+      .calendar-screen .legend-item { padding: 10px; font-size: 12px; }
+      .calendar-screen .legend-item b { font-size: 17px; }
+      .calendar-screen .week-nav { gap: 6px; }
+      .calendar-screen .week-nav .secondary { padding: 9px 7px; font-size: 11px; }
+      .calendar-screen .week-nav .tiny { font-size: 12px; text-align: center; }
+      .calendar-screen .calendar { min-width: 700px; }
+      .calendar-screen .calendar th { padding: 8px 5px; font-size: 12px; }
+      .calendar-screen .calendar th:first-child { width: 88px; }
+      .calendar-screen .slot-label { min-width: 84px; padding: 8px 5px; font-size: 11px; }
+      .calendar-screen .slot-button { height: 68px; }
+      .calendar-screen .slot-avatars img { width: 25px; height: 25px; }
+      .calendar-screen .slot-label-text { font-size: 11px; }
+      .calendar-screen .match-card { padding: 12px; font-size: 13px; }
+      .calendar-screen .match-card .tiny { font-size: 12px; }
+      .calendar-screen .share-note { padding: 12px; font-size: 13px; line-height: 1.55; }
+      .calendar-screen .button-row { gap: 10px; }
+      .shared-screen { min-height: max(480px, calc(100svh - 220px)); display: flex; flex-direction: column; justify-content: center; }
+      .shared-screen .button-row { margin-top: 16px; }
+      .welcome-screen {
+        display: flex;
+        min-height: max(500px, calc(100svh - 245px));
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 14px;
+      }
+      .welcome-heading, .welcome-body, .welcome-action { width: 100%; }
+      .welcome-screen .seal { margin-bottom: 10px; font-size: clamp(12px, 3.2vw, 14px); }
+      .welcome-screen .eyebrow { margin-bottom: 10px; font-size: clamp(12px, 3.4vw, 14px); }
+      .welcome-screen h1 { margin-bottom: 0; font-size: clamp(31px, 8.8vw, 44px); line-height: 1.08; }
+      .welcome-screen h2 { margin-bottom: 10px; font-size: clamp(27px, 7.3vw, 36px); line-height: 1.12; }
+      .welcome-screen p { margin-bottom: 12px; font-size: clamp(16px, 4.1vw, 18px); line-height: 1.5; }
+      .welcome-screen .lede { font-size: clamp(17px, 4.4vw, 20px); line-height: 1.5; }
+      .welcome-screen .quote-box { margin: 10px 0; padding: 13px; font-size: clamp(16px, 4.1vw, 18px); line-height: 1.5; }
+      .welcome-action .button-row { margin-top: 0; }
+      .welcome-action .primary { width: min(100%, 340px); padding: 14px 12px; font-size: clamp(14px, 3.8vw, 17px); }
+      .welcome-action .penalty { margin: 12px 0 0; font-size: clamp(11px, 3vw, 13px); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
@@ -714,34 +805,43 @@
         bind();
       }
       function renderWelcome() {
-        return `<div class="center">
-          <div class="seal">DOCUMENTO OFICIAL · 001</div>
-          <p class="eyebrow">🌊 Convocatoria oficial 🌊</p>
-          <h1>Hola, queridos<br><span class="highlight">xoxitos limpios,<br>sabrosos y perfumados</span></h1>
-          <p class="lede">Como tenemos unas vidas extremadamente ajetreadas y somos, evidentemente, tres chicas muy interesantes, solicitadas y ocupadas, hemos pospuesto <b>inconscientemente</b> nuestra cita durante aproximadamente <b>dos semanas</b>.</p>
-          <p>Un auténtico récord científico. 🧪</p>
-          <div class="quote-box">Os echo de menos y quiero que me conteis cositas chulis jiji que tal xoxos os amo.</div>
-          <p>Por tanto, mediante el presente documento oficial, <b>OS OBLIGO</b> a concertar nuestra próxima:</p>
-          <h2>🐚 Convención de<br>Xoxitos húmedos 🐚</h2>
-          <p class="muted">Se ruega a las tres participantes encontrar un momento en que todos los especímenes estén disponibles. La misión comienza ahora.</p>
+        return `<div class="center welcome-screen">
+          <div class="welcome-heading">
+            <div class="seal">DOCUMENTO OFICIAL · 001</div>
+            <p class="eyebrow">🌊 Convocatoria oficial 🌊</p>
+            <h1>Hola, queridos<br><span class="highlight">xoxitos limpios,<br>sabrosos y perfumados</span></h1>
+          </div>
+          <div class="welcome-body">
+            <p class="lede">Como tenemos unas vidas extremadamente ajetreadas y somos, evidentemente, tres chicas muy interesantes, solicitadas y ocupadas, hemos pospuesto <b>inconscientemente</b> nuestra cita durante aproximadamente <b>dos semanas</b>.</p>
+            <p>Un auténtico récord científico. 🧪</p>
+            <div class="quote-box">Os echo de menos y quiero que me conteis cositas chulis jiji que tal xoxos os amo.</div>
+            <p>Por tanto, mediante el presente documento oficial, <b>OS OBLIGO</b> a concertar nuestra próxima:</p>
+            <h2>🐚 Convención de<br>Xoxitos húmedos 🐚</h2>
+            <p class="muted">Se ruega a las tres participantes encontrar un momento en que todos los especímenes estén disponibles. La misión comienza ahora.</p>
+          </div>
+          <div class="welcome-action">
           <div class="button-row"><button class="primary" data-action="begin">🌊 ACEPTAR LA MISIÓN 🌊</button></div>
           <p class="penalty">La participación es obligatoria. No aceptar supondrá una penalización de 47 puntos de amistad.</p>
+          </div>
         </div>`;
       }
       function renderPeople() {
-        return `<p class="eyebrow">Fase 01 · Identificación de especímenes</p><h2>Antes de continuar…</h2>
-          <p class="lede">Toda integrante de la Convención debe identificarse correctamente. ¿Quién eres, criaturita del señor(rubiusomg vuelve)?</p>
+        return `<div class="people-screen mobile-screen">
+          <div><p class="eyebrow">Fase 01 · Identificación de especímenes</p><h2>Antes de continuar…</h2>
+          <p class="lede">Toda integrante de la Convención debe identificarse correctamente. ¿Quién eres, criaturita del señor(rubiusomg vuelve)?</p></div>
           <div class="people-grid">${Object.keys(PEOPLE).map(function (id) {
             const person = PEOPLE[id];
             const saved = state.people[id].animal;
             return `<button class="choice-card" data-person="${id}">
               <img class="portrait" src="${person.image}" alt="Retrato pixel art de ${person.name}">
-              <strong>${person.emoji} ${person.name.toUpperCase()}</strong>
-              <small>${saved && ANIMALS[saved] ? "Criatura: " + esc(ANIMALS[saved].name) : "Espécimen sin clasificar"}</small>
-              <span class="tiny"><b>${saved ? "Continuar" : "Identificarme"} →</b></span>
+              <span class="person-card-copy"><strong>${person.emoji} ${person.name.toUpperCase()}</strong>
+                <small>${saved && ANIMALS[saved] ? "Criatura: " + esc(ANIMALS[saved].name) : "Espécimen sin clasificar"}</small>
+                <span class="tiny"><b>${saved ? "Continuar" : "Identificarme"} →</b></span>
+              </span>
             </button>`;
           }).join("")}</div>
-          <p class="tiny muted center">¿Ya hiciste tu misión? Puedes ir a tu pecera o a la agenda desde arriba.</p>`;
+          <p class="tiny muted center">¿Ya hiciste tu misión? Puedes ir a tu pecera o a la agenda desde arriba.</p>
+        </div>`;
       }
       function rosterHTML() {
         return `<div class="roster">${Object.keys(PEOPLE).map(function (id) {
@@ -751,49 +851,54 @@
       }
       function renderAnimals() {
         const person = PEOPLE[currentId()];
-        return `<p class="eyebrow">Fase 02 · Clasificación marina</p><h2>Elige tu forma marina</h2>
-          <p class="lede">Criatura identificada: <b>${person.emoji} ${person.name}</b>. Ahora elige sabiamente: esto determinará tu identidad durante el resto de la campaña.</p>
+        return `<div class="animal-selection-screen mobile-screen">
+          <div><p class="eyebrow">Fase 02 · Clasificación marina</p><h2>Elige tu forma marina</h2>
+          <p class="lede">Criatura identificada: <b>${person.emoji} ${person.name}</b>. Ahora elige sabiamente: esto determinará tu identidad durante el resto de la campaña.</p></div>
           <div class="animal-grid">${Object.keys(ANIMALS).map(function (id) {
             const animal = ANIMALS[id];
             return `<button class="choice-card animal-card" data-animal="${id}">
               <img src="${animal.image}" alt="${animal.name}" loading="lazy">
               <span><strong>${animal.emoji} ${animal.name}</strong><small>${animal.line}</small></span>
             </button>`;
-          }).join("")}</div>${rosterHTML()}`;
+          }).join("")}</div>${rosterHTML()}
+        </div>`;
       }
       function renderReveal() {
         const animal = currentAnimal();
         if (!animal) return renderAnimals();
-        return `<div class="center"><p class="eyebrow">Fase 03 · Veredicto científico</p>
+        return `<div class="reveal-screen mobile-screen center"><p class="eyebrow">Fase 03 · Veredicto científico</p>
           <img class="animal-hero" src="${animal.image}" alt="${animal.name}">
           <h2>${animal.emoji} ${animal.name.toUpperCase()}</h2>
           <div class="quote-box"><b>Conque has elegido ser ${animal.name.toLowerCase()}…</b><p>Sabía que ibas a elegir ese. No sé exactamente por qué, pero <b>te pega muchísimo</b>.</p><p>${animal.story}</p></div>
           <p>Una elección científicamente razonable. 🔬</p>
-          <div class="button-row"><button class="primary" data-action="quizIntro">CONTINUAR →</button></div></div>${rosterHTML()}`;
+          <div class="button-row"><button class="primary" data-action="quizIntro">CONTINUAR →</button></div>${rosterHTML()}</div>`;
       }
       function renderQuizStart() {
         const animal = currentAnimal();
-        return `<p class="eyebrow">Fase 04 · Control de conocimientos</p><h2>⚠️ Espera, espera…</h2>
+        return `<div class="quiz-intro-screen mobile-screen"><div><p class="eyebrow">Fase 04 · Control de conocimientos</p><h2>⚠️ Espera, espera…</h2>
           <p class="lede">¿De verdad creías que podías convertirte en <b>${animal ? animal.name : "una criatura marina"}</b> sin demostrar que sabes algo sobre tu especie?</p>
-          <div class="quote-box">Qué ingenua. Toda integrante de la Convención debe superar un breve examen de admisión: <b>solamente 3 preguntas</b>. Probablemente sean facilísimas. <i>Probablemente.</i></div>
-          <div class="button-row"><button class="primary" data-action="startQuiz">🧠 COMENZAR EXAMEN</button></div>`;
+          <div class="quote-box">Qué ingenua. Toda integrante de la Convención debe superar un breve examen de admisión: <b>solamente 3 preguntas</b>. Probablemente sean facilísimas. <i>Probablemente.</i></div></div>
+          <div class="button-row"><button class="primary" data-action="startQuiz">🧠 COMENZAR EXAMEN</button></div>
+        </div>`;
       }
       function renderQuiz() {
         const animal = currentAnimal();
         const question = animal.quiz[quizIndex];
         const feedback = quizFeedback ? `<div class="feedback ${quizFeedback.correct ? "good" : "bad"}">${quizFeedback.text}${quizFeedback.correct ? `<div class="button-row"><button class="secondary" data-action="nextQuestion">${quizIndex === 2 ? "VER MI RESULTADO →" : "SIGUIENTE PREGUNTA →"}</button></div>` : `<div class="button-row"><button class="secondary" data-action="retry">INTENTAR OTRA VEZ ↻</button></div>`}</div>` : "";
-        return `<div class="center"><p class="eyebrow">Examen de admisión · ${animal.emoji} ${animal.name}</p><div class="step-dots">${[0,1,2].map(function (index) { return `<i class="${index < quizIndex ? "done" : ""}"></i>`; }).join("")}</div></div>
+        return `<div class="quiz-screen mobile-screen">
+          <div class="center"><p class="eyebrow">Examen de admisión · ${animal.emoji} ${animal.name}</p><div class="step-dots">${[0,1,2].map(function (index) { return `<i class="${index < quizIndex ? "done" : ""}"></i>`; }).join("")}</div></div>
           <div class="question-card"><p class="eyebrow">Pregunta ${quizIndex + 1} / 3</p><h3>${question[0]}</h3>
-          <div class="answers">${question[1].map(function (answer, index) { return `<button class="answer" data-answer="${index}">${String.fromCharCode(65 + index)} · ${answer}</button>`; }).join("")}</div>${feedback}</div>`;
+          <div class="answers">${question[1].map(function (answer, index) { return `<button class="answer" data-answer="${index}">${String.fromCharCode(65 + index)} · ${answer}</button>`; }).join("")}</div>${feedback}</div>
+        </div>`;
       }
       function renderGraduation() {
         const animal = currentAnimal();
-        return `<div class="center"><p class="eyebrow">Fase 05 · Graduación oficial</p><div class="seal">APROBADA · 3/3</div>
+        return `<div class="graduation-screen mobile-screen center"><p class="eyebrow">Fase 05 · Graduación oficial</p><div class="seal">APROBADA · 3/3</div>
           <h1>🌊 ¡Sabía que lo harías!</h1><p>Bueno… más o menos. Jajajaj es broma.</p>
           <h2>Te quiero. 🫶</h2><p>Has demostrado que eres una criatura marina <b>mínimamente cualificada</b> y estás autorizada para participar en la:</p>
           <h3>🐚 Convención de Xoxitos 🐚</h3><div class="quote-box">${animal ? animal.emoji + " " + animal.name : ""} certificada, con honores discutibles.</div>
           <p>Ahora solo queda una pequeña cuestión…</p><h2>ENCONTRAR UN PUTO DÍA EN QUE LAS TRES PODAMOS.</h2>
-          <div class="button-row"><button class="primary" data-action="goTank">🐠 HACER MI PECERA</button><button class="secondary" data-action="goCalendar">IR AL CALENDARIO →</button></div></div>`;
+          <div class="button-row"><button class="primary" data-action="goTank">🐠 me la pela quier HACER MI PECERA</button><button class="secondary" data-action="goCalendar">vaaale voy AL CALENDARIO (aburrida)</button></div></div>`;
       }
       function placedItemsHTML(items, editable) {
         return items.map(function (item, index) {
@@ -908,7 +1013,7 @@
         const matchesHTML = matches.length ? `<ol class="match-list">${matches.slice(0, 5).map(function (match, index) {
           return `<li class="match-card ${index === 0 && match.allAvailable ? "best" : ""}"><b>${index === 0 && match.allAvailable ? "🐋 VENTANA ÓPTIMA · " : (index + 1) + ". "}${dateLabel(match.date, { weekday: "long", day: "numeric", month: "long" })} · ${match.slot[1].replace(/^[^ ]+ /, "")}</b><br><span class="tiny">${match.confirmed}/3 disponibles · ${match.possible} podrían · ${match.unavailable ? match.unavailable + " no pueden" : match.filled < 3 ? (3 - match.filled) + " sin responder" : "sin incompatibilidades"}</span></li>`;
         }).join("")}</ol>` : `<p class="tiny muted">Todavía no hay disponibilidad marcada. ¡Empezad tocando las casillas!</p>`;
-        return `<p class="eyebrow">Operación · Encontrar un día</p><h2>📅 El calendario de la tripulación</h2>
+        return `<div class="calendar-screen mobile-screen"><p class="eyebrow">Operación · Encontrar un día</p><h2>📅 El calendario de la tripulación</h2>
           <div class="profile-strip"><label for="profileSelect"><b>Estoy marcando como:</b></label><select class="profile-select" id="profileSelect">${Object.keys(PEOPLE).map(function (id) { return `<option value="${id}" ${id === currentId() ? "selected" : ""}>${PEOPLE[id].emoji} ${PEOPLE[id].name}</option>`; }).join("")}</select></div>
           <p class="lede">Toca una casilla para indicar tu disponibilidad. Toca varias veces para cambiar: bien → podría → no puedo → me da igual → borrar.</p>
           <div class="availability-legend"><div class="legend-item"><b>🟢</b> Me viene bien</div><div class="legend-item"><b>🟡</b> Podría ser</div><div class="legend-item"><b>🔴</b> No puedo</div><div class="legend-item"><b>⚪</b> Me da igual</div></div>
@@ -918,10 +1023,11 @@
           <div class="button-row"><button class="primary" data-action="shareProfile">🔗 Compartir mi disponibilidad</button><button class="secondary" data-action="createMeet">🎥 Crear videollamada</button></div>
           <div class="share-note"><b>¿Como ver el calendario y los peces de todas desde tu móvil?</b> Los cambios se guardan en el dispositivo. Para reunirlos sin servidor(no hay pq hay q pagar chicas lo siento), cada una comparte su enlace de actualización en vuestro chat; al abrirlo, se importa su disponibilidad y pecera en ese móvil, creo :).</div>
           <h3>🐠 Tripulación</h3>${rosterHTML()}
-          <div class="section-nav"><button class="nav-button" data-action="goTank">🐠 Ver y diseñar peceras</button></div>`;
+          <div class="section-nav"><button class="nav-button" data-action="goTank">🐠 Ver y diseñar peceras</button></div>
+        </div>`;
       }
       function renderShared() {
-        return `<div class="center"><div class="seal">MENSAJE EN BOTELLA</div><h2>🔗 Pecera compartida</h2>
+        return `<div class="shared-screen mobile-screen center"><div class="seal">MENSAJE EN BOTELLA</div><h2>🔗 Pecera compartida</h2>
           <p class="lede">Este es el diseño que te han enviado. ¡Qué preciosidad!</p>
           ${aquariumDisplay(currentId())}
           <div class="button-row"><button class="primary" data-action="goCalendar">VER LA CONVENCIÓN →</button><button class="secondary" data-action="goTank">HACER MI PECERA</button></div></div>`;
